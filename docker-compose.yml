@@ -1,0 +1,7 @@
+services:
+  last-zone:
+    build: .
+    image: gtkim8220/last-zone:latest
+    ports:
+      - "8083:8080"
+    restart: unless-stopped
