@@ -140,7 +140,7 @@ function toss(k){if(!me[k])return;me[k]--;const d=k==='nk'?500:220,e={k,x:me.x+M
  bombs.push({...e,t:k==='nk'?3:1,mine:true});send({...e});bar()}
 function shoot(s,k,mine){const G=GUNS[k];{const v=s===me?.35:.3*Math.max(0,1-dist(s,me)/600);const S=GSND[k]||GSND.p;hiss(v,S[0],S[1]);if(v>.05)tone(90,v*.5,.1,0,'square')}for(let i=0;i<G[3];i++){const a=s.a+(R()-.5)*G[4]*2;shots.push({z:+s.z||0,x:s.x,y:s.y,vx:Math.cos(a)*900,vy:Math.sin(a)*900,t:G[6]??.55,d:G[1]*(s===me&&mode==='ai'?1+.1*(C.up[k]||0):1),mine,from:s})}}
 function hurt(f,d){
- if(f===me){tone(160,.2,.12,0,'sawtooth');me.hurtAt=T;me.hp-=d*(me.veh?.k==='tank'?.2:1)*(1-Math.max(me.armor*.2,me.def))}
+ if(f===me){tone(160,.2,.12,0,'sawtooth');me.hurtAt=T;me.hp-=d*(me.veh?.k==='tank'?.2:me.veh?.k==='car'?.6:1)*(1-Math.max(me.armor*.2,me.def))}
  else if(mode==='pvp'){dmg[f.id]=(dmg[f.id]||0)+d;me.mat+=1}
  else{f.hp-=d;if(f.hp<=0&&!f.dead){f.dead=true;C.money+=100;me.killAt=T;save();me.mat+=20;me.res+=10;puffs.push({x:f.x,y:f.y,t:.6,r:40});bar()}}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -158,8 +158,8 @@ const zone=()=>mode==='ai'?1e9:Math.max(150,1150-Math.max(0,T-20)*7);
 function step(dt){
  T+=dt;if(mode==='pvp')sync();
  if(keys.e){keys.e=0;ride()}if(keys.q){keys.q=0;useDoor()}
- const v=me.veh,jet=v?.k==='jet',sp=v?(jet?2.2:.85):1;
- if(!v){const gz=groundAt(me,me.z);if(keys.j&&me.z<=gz+.5)me.vz=80;me.vz-=200*dt;me.z=Math.max(gz,me.z+me.vz*dt);if(me.z<=gz)me.vz=0}else if(jet){me.z+=(150-me.z)*Math.min(1,dt*1.5);me.fuel-=dt}else me.z=24;
+ const v=me.veh,jet=v?.k==='jet',car=v?.k==='car',sp=v?(jet?2.2:car?1.9:.85):1;
+ if(!v){const gz=groundAt(me,me.z);if(keys.j&&me.z<=gz+.5)me.vz=80;me.vz-=200*dt;me.z=Math.max(gz,me.z+me.vz*dt);if(me.z<=gz)me.vz=0}else if(jet){me.z+=(150-me.z)*Math.min(1,dt*1.5);me.fuel-=dt}else me.z=car?12:24;
  keys.j=0;
  let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0);
  if(move){dx=(move.x-move.ox)/40;dy=(move.y-move.oy)/40}
@@ -170,7 +170,9 @@ function step(dt){
  if(me.rl>0){me.rl-=dt;if(me.rl<=0){const n=Math.min(size-me.mag[me.rk],me.res);if(me.rk===me.gun){me.mag[me.gun]+=n;me.res-=n}}}
  else if(me.res>0&&mg<size&&(keys.r||(!mg&&me.out))){me.rl=1.8;me.rk=me.gun;hiss(.2,.05,3000,.1);hiss(.25,.08,1500,.9);hiss(.3,.05,4000,1.5)}
  keys.r=0;
- if(me.veh&&(fire||keys.f)&&me.cd<=0){me.cd=jet?1:1.5;cannon(jet)}
+ if(car&&(fire||keys.f)&&me.cd<=0){me.cd=.7;tone(415,.22,.18,0,'square');tone(330,.22,.18,.2,'square')}
+ else if(me.veh&&(fire||keys.f)&&me.cd<=0){me.cd=jet?1:1.5;cannon(jet)}
+ if(car){const spd=Math.hypot(F,S)/Math.max(dt,1e-3);v.spd=spd;if(spd>80)for(const f of foes)if(!f.dead&&Math.abs((f.z||0))<20&&dist(f,me)<32&&(f.ro||0)<T){f.ro=T+1;hurt(f,40);tone(90,.3,.2,0,'sawtooth')}}
  me.cd-=dt;if((fire||keys.f)&&me.out&&!me.veh&&me.cd<=0&&me.rl<=0&&me.mag[me.gun]>0){me.mag[me.gun]--;me.cd=GUNS[me.gun][2];shoot(me,me.gun,true);send({k:'b',w:me.gun==='c'?'r':me.gun,x:me.x|0,y:me.y|0,z:me.z|0,a:+me.a.toFixed(2)})}
  if(!me.veh)for(const L of loot)if(!L.taken&&Math.abs((L.z||0)-me.z)<20&&dist(L,me)<22)takeLoot(L);
  for(const c of crates){c.t-=dt;if(c.t<=0&&dist(c,me)<30){c.t=25;me.mat+=10;me.res+=50;tone(660,.15,.12);tone(990,.15,.18,.09);bar()}}
@@ -238,7 +240,7 @@ for(const p of props)for(let n=0;n<8&&(HOUSES.some(H=>Math.hypot(p.x-H.x,p.y-H.y
 function park(p,x,y,a,on,up=0){p.x=x;p.y=y;p.a=a;for(const o of p.cols){o.x=x+Math.cos(a)*o.d;o.y=y+Math.sin(a)*o.d;o.r=on?0:o.R}p.u.position.set(x,up,y);p.u.rotation.y=-a}
 function ride(){if(mode!=='ai'&&mode!=='pvp')return;const v=me.veh;
  if(v){park(v,me.x,me.y,me.a,false);me.veh=null;me.z=me.vz=0;me.x-=Math.sin(me.a)*45;me.y+=Math.cos(me.a)*45;return}
- const p=props.find(p=>(p.k==='tank'||p.k==='jet')&&!p.remote&&dist(me,p)<85);if(!p)return;me.veh=p;me.x=p.x;me.y=p.y;me.a=p.a;me.fuel=20;tone(70,.3,.8,0,'sawtooth')}
+ let p=null;for(const q of props)if((q.k==='tank'||q.k==='jet'||q.k==='car')&&!q.remote&&dist(me,q)<85&&(!p||dist(me,q)<dist(me,p)))p=q;if(!p)return;me.veh=p;me.x=p.x;me.y=p.y;me.a=p.a;me.fuel=20;if(p.k==='car'){tone(120,.25,.25,0,'sawtooth');tone(180,.2,.4,.2,'sawtooth')}else tone(70,.3,.8,0,'sawtooth')}
 function cannon(jet){let d=jet?160:115;if(!jet)while(d<380){const q={x:me.x+Math.cos(me.a)*d,y:me.y+Math.sin(me.a)*d};if(foes.some(f=>!f.dead&&dist(f,q)<30)||obs.some(o=>dist(o,q)<o.r))break;d+=10}
  const e={k:'gr',x:me.x+Math.cos(me.a)*d|0,y:me.y+Math.sin(me.a)*d|0};bombs.push({...e,t:jet?.6:.15,mine:true});send({...e});hiss(.5,.4,600)}
 function solid(f){for(const o of obs){if(!zok(o,f.z))continue;const d=dist(f,o),m=o.r+12;if(o.r&&d<m&&d){f.x=o.x+(f.x-o.x)/d*m;f.y=o.y+(f.y-o.y)/d*m}}
@@ -489,7 +491,14 @@ for(const p of props){const u=new V.Group();u.position.set(p.x,0,p.y);u.rotation
  else if(p.k==='cont'){const m=M(['#8c3b2e','#2e5b7a','#b98a2c'][p.x%3|0]);add(u,box(92,46,32),m,0,23,0);for(let i=-4;i<5;i++)add(u,box(3,42,34),m,i*10,23,0)}
  else if(p.k==='wall'){add(u,box(80,42,14),concrete,0,21,0);add(u,box(84,8,24),concrete,0,4,0)}
  else if(p.k==='barrel')for(const[x,z]of[[-6,-5],[7,-3],[0,8]]){add(u,cyl(7,7,28),army,x,14,z);add(u,cyl(7.4,7.4,2),steel,x,22,z)}
- else if(p.k==='car'){const m=M('#6d4a3a',{metalness:.4});add(u,box(56,16,30),m,0,17,0);add(u,box(30,14,28),glass,-4,31,0);for(const x of[-18,18])for(const z of[-15,15])add(u,cyl(8,8,6),dark,x,8,z).rotation.x=1.5708}
+ else if(p.k==='car'){const cols=['#c0392b','#2c6fbb','#f1c40f','#ecf0f1','#27ae60','#2d2d2d','#e67e22','#8e44ad'],m=M(cols[props.filter(q=>q.k==='car').indexOf(p)%8],{metalness:.55,roughness:.35}),win=M('#6f97b3',{metalness:.7,roughness:.08,transparent:true,opacity:.7}),chrome=M('#d9d9d9',{metalness:.95,roughness:.2}),tire=M('#1a1a1a',{roughness:.9});
+  add(u,box(58,11,28),m,0,13,0);add(u,box(16,4,27),m,20,20.2,0).rotation.z=-.12;add(u,box(10,4,27),m,-25,20,0);
+  add(u,box(28,1.6,25),m,-3,33,0);add(u,box(5,12,24.5),win,13,26.5,0).rotation.z=-.55;add(u,box(4,11,24.5),win,-19,26.5,0).rotation.z=.45;for(const z of[-12.5,12.5])add(u,box(24,9,.6),win,-3,27,z);
+  for(const z of[-12.5,12.5])for(const x of[-14,8])add(u,box(1.4,10,1),m,x,27.5,z);
+  add(u,box(2,4,29),chrome,29.5,9,0);add(u,box(2,4,29),chrome,-29.5,9,0);add(u,box(.6,5,14),M('#222'),29.3,14,0);
+  for(const z of[-10,10]){add(u,box(.8,3,5),M('#fffbe6',{emissive:'#fff2b0',emissiveIntensity:.9}),29.4,15,z);add(u,box(.8,3,5),M('#c0392b',{emissive:'#ff2a1a',emissiveIntensity:.6}),-29.4,15,z)}
+  for(const z of[-13,13])add(u,box(3,1.5,1.5),m,10,24,z+(z<0?-1:1));
+  for(const x of[-18,18])for(const z of[-14,14]){add(u,cyl(6.5,6.5,5,16),tire,x,6.5,z).rotation.x=1.5708;add(u,cyl(3.6,3.6,5.4,12),chrome,x,6.5,z).rotation.x=1.5708}}
  else{for(const[x,y,z]of[[-9,10,0],[10,10,3],[0,30,1]])add(u,box(19,19,19),wood,x,y,z)}}
 const planes=[jet(),jet()];for(const p of planes){p.scale.setScalar(1.6);sc.add(p)}
 const chunks=new Map();
@@ -531,7 +540,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   if(cv.width!==Math.floor(innerWidth*ren.getPixelRatio())||cv.height!==Math.floor(innerHeight*ren.getPixelRatio())){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight}
   const fov=me.out&&me.gun==='n'?38:72;cam.fov=fov;cam.updateProjectionMatrix();
   const step1=Math.min(8,Math.hypot(me.x-px,me.y-py));px=me.x;py=me.y;walk+=step1*.13;const bob=step1>.1?Math.sin(walk):0;
-  cam.position.set(me.x,31+Math.abs(bob)*1.3+me.z,me.y);cam.rotation.set(me.p||0,-me.a-1.5708,0,'YXZ');
+  {const cb=me.veh?.k==='car'?55:0;cam.position.set(me.x-Math.cos(me.a)*cb,31+Math.abs(bob)*1.3+me.z+(cb?14:0),me.y-Math.sin(me.a)*cb)}cam.rotation.set(me.p||0,-me.a-1.5708,0,'YXZ');
   const held=me.out?me.gun:'';if(held!==was){was=held;up=0}up=Math.min(1,up+dt*3.5);
   if(me.cd>prevCd)kick=1;prevCd=me.cd;kick=Math.max(0,kick-dt*9);
   for(const k in guns){const u=guns[k];u.visible=me.out&&!me.veh&&me.gun===k;const rp=me.rl>0?1-me.rl/1.8:0,rs=Math.sin(Math.min(1,rp*4,(1-rp)*4)*1.5708);
