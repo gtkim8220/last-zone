@@ -124,7 +124,7 @@ function lobby(){
 function start(go,host,inf0){
  mode=go?'pvp':'ai';inf=!go&&!!inf0;era=go?.era||C.era||'modern';applyEra();arenaSet(inf?(era==='mid'?'castle':'base'):null);gid=go?.id;done[gid]=1;shots=[];bombs=[];puffs=[];fx=[];dmg={};seen={};T=0;done={};
  const i=go?go.list.indexOf(room.peers().find(p=>p.sameTab).peer):0,n=go?go.list.length:8,a=i/n*6.283;
- me={x:800+720*Math.cos(a),y:800+720*Math.sin(a),a:0,hp:100,armor:0,mat:40,guns:[],gun:null,out:false,gr:1,nk:0,cd:0,mag:{},res:200,rl:0,wave:1,next:inf?20:30,kills:0,bossK:0,z:0,vz:0,veh:null};for(const p of props){p.remote=false;park(p,...p.home,false);if(p.off)for(const o of p.cols)o.r=0}clearChunks();for(const H of DOORS){setDoor(H,false,true);H.dr=0;H.pv.rotation.y=0}spawnLoot(go?[...go.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7):Date.now()|0,!go)
+ me={x:800+720*Math.cos(a),y:800+720*Math.sin(a),a:0,hp:500,armor:0,mat:40,guns:[],gun:null,out:false,gr:1,nk:0,cd:0,mag:{},res:200,rl:0,wave:1,next:inf?20:30,kills:0,bossK:0,z:0,vz:0,veh:null};for(const p of props){p.remote=false;park(p,...p.home,false);if(p.off)for(const o of p.cols)o.r=0}clearChunks();for(const H of DOORS){setDoor(H,false,true);H.dr=0;H.pv.rotation.y=0}spawnLoot(go?[...go.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7):Date.now()|0,!go)
  foes=go?[]:[...Array(7)].map((_,k)=>{const b=(k+1)/8*6.283;return{x:800+720*Math.cos(b),y:800+720*Math.sin(b),a:0,hp:100,cd:2,w:R()*6,name:botName()}});
  crates=[...Array(30)].map((_,k)=>({x:100+(k*523)%1400,y:100+(k*877+k*k*31)%1400,t:0}));
  if(go)room.presence({st:'play',go:host?go:null,g:gid,x:me.x,y:me.y,a:0,look:C.look,name:C.name,v:-1,z:0,dead:false,dmg:{},fx:[]});
