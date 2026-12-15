@@ -32,7 +32,7 @@ h1{font-size:52px;margin:0;border-bottom:8px solid var(--hot)}#menu button{width
 @keyframes drop{from{opacity:0;transform:translateY(-24px)}}@keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @keyframes glow{50%{box-shadow:0 6px 0 #8a3a05,0 10px 34px #ffb02e99}}@keyframes blink{50%{opacity:.35}}
 #menu{overflow-y:auto;justify-content:safe center}body::after{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 18vmin #0009}#menu canvas{position:static;width:280px;height:auto;flex:none;background:#fff;border:2px solid var(--fg);touch-action:none}#nm{width:220px;font:700 18px system-ui;padding:10px 12px;border:2px solid var(--fg);border-radius:8px;background:var(--card);color:var(--fg);text-align:center}#nmMsg{color:#e5533d;font-weight:700}#menu input[type=range]{width:240px;touch-action:pan-x}#warn{font-weight:700;max-width:300px}#badge{position:fixed;left:10px;bottom:70px;width:56px;height:56px;pointer-events:none}</style></head><body>
-<canvas id="c"></canvas><div id="hud"></div><canvas id="mini" width="256" height="256" hidden style="position:fixed;left:auto;bottom:auto;inset:auto;right:8px;top:calc(env(safe-area-inset-top,0px) + 118px);width:128px;height:128px;border-radius:50%;z-index:1;pointer-events:none;box-shadow:0 2px 10px #0008"></canvas><div id="boss" hidden><b id="bossN"></b><div><i id="bossB"></i></div></div><div id="bmsg"></div><button id="base" hidden style="position:fixed;right:18px;bottom:326px;min-width:96px;background:#7d2e2e;color:#fff;border-color:#fff">⬇ 지하 기지로</button><div id="bar" hidden></div><div id="x" hidden>+</div><button id="fire" hidden>발사</button><button id="jump" style="position:fixed;right:18px;bottom:176px;width:76px">점프</button><button id="up" hidden style="position:fixed;right:104px;bottom:276px;min-width:84px;background:#2e7d4f;color:#fff;border-color:#fff">⬆ 위층</button><button id="dn" hidden style="position:fixed;right:104px;bottom:226px;min-width:84px;background:#2e5e7d;color:#fff;border-color:#fff">⬇ 아래층</button><button id="door" hidden style="position:fixed;right:18px;bottom:276px;min-width:76px;background:#c8641e;color:#fff;border-color:#fff">문 열기</button><button id="ride" style="position:fixed;right:18px;bottom:226px;width:76px">탑승</button><style>#boss{position:fixed;top:58px;left:50%;transform:translateX(-50%);width:min(560px,82vw);text-align:center;color:#fff;font:800 16px system-ui;text-shadow:0 1px 4px #000;pointer-events:none}#boss div{height:14px;margin-top:5px;background:#000a;border:2px solid #fffa;border-radius:9px;overflow:hidden}#boss i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b3001b,#ff3b30 60%,#ff9a3c);transition:width .25s}#bmsg{position:fixed;top:28%;left:0;right:0;text-align:center;font:900 clamp(26px,6vw,58px) system-ui;color:#ff3b30;text-shadow:0 0 18px #000,0 0 8px #f00;pointer-events:none;opacity:0;transition:opacity .5s}#fire[hidden]~#jump,#fire[hidden]~#ride{display:none!important}</style><img id="badge" alt="" hidden><button id="snd" style="position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:3" aria-label="소리 켜기 끄기">🔊</button><canvas id="face" width="128" height="160" style="inset:auto;left:10px;bottom:136px;width:48px;height:60px;pointer-events:none" hidden></canvas><div id="menu"></div>
+<canvas id="c"></canvas><div id="hud"></div><canvas id="mini" width="256" height="256" hidden style="position:fixed;left:auto;bottom:auto;inset:auto;right:8px;top:calc(env(safe-area-inset-top,0px) + 118px);width:128px;height:128px;border-radius:50%;z-index:3;cursor:pointer;touch-action:none;box-shadow:0 2px 10px #0008" onclick="toggleMap()" onpointerdown="event.stopPropagation()"></canvas><div id="bigmap" onclick="toggleMap()" style="display:none;position:fixed;inset:0;z-index:6;background:#000b;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none"><canvas id="bigC" width="1024" height="1024" style="position:static;inset:auto;width:min(94vw,80vh);height:min(94vw,80vh);border-radius:14px;box-shadow:0 4px 24px #000c"></canvas><div style="color:#fff;font:700 15px system-ui;text-shadow:0 1px 4px #000">🗺 전체 지도 · 화면을 터치하면 닫혀요 (M 키)</div></div><div id="boss" hidden><b id="bossN"></b><div><i id="bossB"></i></div></div><div id="bmsg"></div><button id="base" hidden style="position:fixed;right:18px;bottom:326px;min-width:96px;background:#7d2e2e;color:#fff;border-color:#fff">⬇ 지하 기지로</button><div id="bar" hidden></div><div id="x" hidden>+</div><button id="fire" hidden>발사</button><button id="jump" style="position:fixed;right:18px;bottom:176px;width:76px">점프</button><button id="up" hidden style="position:fixed;right:104px;bottom:276px;min-width:84px;background:#2e7d4f;color:#fff;border-color:#fff">⬆ 위층</button><button id="dn" hidden style="position:fixed;right:104px;bottom:226px;min-width:84px;background:#2e5e7d;color:#fff;border-color:#fff">⬇ 아래층</button><button id="door" hidden style="position:fixed;right:18px;bottom:276px;min-width:76px;background:#c8641e;color:#fff;border-color:#fff">문 열기</button><button id="ride" style="position:fixed;right:18px;bottom:226px;width:76px">탑승</button><style>#boss{position:fixed;top:58px;left:50%;transform:translateX(-50%);width:min(560px,82vw);text-align:center;color:#fff;font:800 16px system-ui;text-shadow:0 1px 4px #000;pointer-events:none}#boss div{height:14px;margin-top:5px;background:#000a;border:2px solid #fffa;border-radius:9px;overflow:hidden}#boss i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b3001b,#ff3b30 60%,#ff9a3c);transition:width .25s}#bmsg{position:fixed;top:28%;left:0;right:0;text-align:center;font:900 clamp(26px,6vw,58px) system-ui;color:#ff3b30;text-shadow:0 0 18px #000,0 0 8px #f00;pointer-events:none;opacity:0;transition:opacity .5s}#fire[hidden]~#jump,#fire[hidden]~#ride{display:none!important}</style><img id="badge" alt="" hidden><button id="snd" style="position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:3" aria-label="소리 켜기 끄기">🔊</button><canvas id="face" width="128" height="160" style="inset:auto;left:10px;bottom:136px;width:48px;height:60px;pointer-events:none" hidden></canvas><div id="menu"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),W=1600,R=Math.random;
@@ -193,7 +193,7 @@ function end(win){const m=mode;$('boss').hidden=$('base').hidden=true;
  menu(`<h1>${win?(m==='ai'?'2분 생존, 클리어!':'최후의 생존자!'):'탈락'}</h1><button onclick="pick()">다시 하기</button><button onclick="home()">메인 화면</button>`)}
 const zone=()=>mode==='ai'?1e9:Math.max(150,1150-Math.max(0,T-20)*7);
 function step(dt){
- T+=dt;if(mode==='pvp')sync();
+ T+=dt;if(mode==='pvp')sync();if(keys.mp){keys.mp=0;toggleMap()}
  if(keys.e){keys.e=0;ride()}if(war){if(keys.o1){keys.o1=0;setOrder('follow')}if(keys.o2){keys.o2=0;setOrder('charge')}if(keys.o3){keys.o3=0;setOrder('hold')}}if(keys.q){keys.q=0;if(baseTx)baseGo();else useDoor()}
  const v=me.veh,jet=v?.k==='jet',car=v?.k==='car',sp=v?(jet?2.2:car?(era==='mid'?1.9:2.7):.85):1;
  if(!v){const gz=groundAt(me,me.z);if(keys.j&&me.z<=gz+.5)me.vz=80;me.vz-=200*dt;me.z=Math.max(gz,me.z+me.vz*dt);if(me.z<=gz)me.vz=0}else if(jet){me.z+=(150-me.z)*Math.min(1,dt*1.5);me.fuel-=dt}else me.z=car?12:24;
@@ -208,7 +208,7 @@ function step(dt){
  else if(me.res>0&&mg<size&&(keys.r||(!mg&&me.out))){me.rl=1.8;me.rk=me.gun;hiss(.2,.05,3000,.1);hiss(.25,.08,1500,.9);hiss(.3,.05,4000,1.5)}
  keys.r=0;
  if(car&&(fire||keys.f)&&me.cd<=0){me.cd=.7;if(era==='mid'){tone(700,.2,.3,0,'sawtooth');tone(520,.18,.4,.25,'sawtooth')}else{tone(415,.22,.18,0,'square');tone(330,.22,.18,.2,'square')}}
- else if(me.veh&&(fire||keys.f)&&me.cd<=0){me.cd=jet?1:1.5;cannon(jet)}
+ else if(me.veh&&!me.veh.liner&&(fire||keys.f)&&me.cd<=0){me.cd=jet?1:1.5;cannon(jet)}
  if(car){const spd=Math.hypot(F,S)/Math.max(dt,1e-3);v.spd=spd;if(spd>80)for(const f of foes)if(!f.dead&&Math.abs((f.z||0))<20&&dist(f,me)<32&&(f.ro||0)<T){f.ro=T+1;hurt(f,40);tone(90,.3,.2,0,'sawtooth')}}
  me.cd-=dt;if((fire||keys.f)&&me.out&&!me.veh&&me.cd<=0&&me.rl<=0&&me.mag[me.gun]>0){if(!GUNS[me.gun][9])me.mag[me.gun]--;me.cd=GUNS[me.gun][2];shoot(me,me.gun,true);send({k:'b',w:me.gun==='c'?'r':me.gun,x:me.x|0,y:me.y|0,z:me.z|0,a:+me.a.toFixed(2)})}
  if(!me.veh)for(const L of loot)if(!L.taken&&Math.abs((L.z||0)-me.z)<20&&dist(L,me)<22)takeLoot(L);
@@ -287,10 +287,11 @@ function onRoad(p,m=0){const r=Math.hypot(p.x-800,p.y-800);return Math.abs(r-RD.
 for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.k==='house'||onRoad(o,o.r)||HOUSES.some(H=>dist(o,H)<160)||(Math.abs(o.x-800)<190&&Math.abs(o.y-800)<170))obs.splice(i,1)}
 const props=[];[['tank',5,58,21,3],['jet',3,60,18,3],['cont',8,66,17,4],['wall',10,60,11,5],['barrel',12,0,14,1],['car',8,24,17,2],['stack',10,0,18,1]].forEach(([k,num,len,r,n],t)=>{for(let j=0;j<num;j++){const s=t*40+j,x=130+h(s+700)*1340,y=130+h(s+900)*1340,a=h(s+1100)<.5?0:1.5708;const p={k,x,y,a,home:[x,y,a],cols:[]};props.push(p);for(let i=0;i<n;i++){const d=n>1?len*(i/(n-1)-.5):0,o={x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r,R:r,d,k:'hid'};obs.push(o);p.cols.push(o)}}});
 for(const p of props)for(let n=0;n<40;n++){const bad=HOUSES.some(H=>Math.hypot(p.x-H.x,p.y-H.y)<185)||Math.hypot(p.x-800,p.y-800)<210,rd=p.k!=='car'&&onRoad(p,{tank:42,jet:44,cont:46,wall:42}[p.k]||14);if(!bad&&!rd)break;if(bad){p.x+=90;p.y+=50}else{p.x+=23;p.y+=13}if(p.x>1520)p.x-=1300;if(p.y>1520)p.y-=1300;p.home[0]=p.x;p.home[1]=p.y}
+{const x=2250,y=735,a=Math.PI/2,p={k:'jet',liner:1,x,y,a,home:[x,y,a],cols:[]};props.push(p);for(let i=0;i<5;i++){const d=110*(i/4-.5),o={x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:15,R:15,d,k:'hid'};obs.push(o);p.cols.push(o)}}
 function park(p,x,y,a,on,up=0){p.x=x;p.y=y;p.a=a;for(const o of p.cols){o.x=x+Math.cos(a)*o.d;o.y=y+Math.sin(a)*o.d;o.r=on?0:o.R}p.u.position.set(x,up,y);p.u.rotation.y=-a}
 function ride(){if(mode!=='ai'&&mode!=='pvp')return;const v=me.veh;
  if(v){park(v,me.x,me.y,me.a,false);me.veh=null;me.z=me.vz=0;me.x-=Math.sin(me.a)*45;me.y+=Math.cos(me.a)*45;return}
- let p=null;for(const q of props)if((q.k==='tank'||q.k==='jet'||q.k==='car')&&!q.off&&!q.remote&&dist(me,q)<85&&(!p||dist(me,q)<dist(me,p)))p=q;if(!p)return;me.veh=p;me.x=p.x;me.y=p.y;me.a=p.a;me.fuel=20;if(p.k==='car'&&era!=='mid'){me.msg=`🏎 ${SCN[p.sc]} 탑승!`;me.msgT=T}if(p.k==='car'&&era==='mid'){tone(620,.2,.25,0,'sawtooth');tone(480,.18,.35,.22,'sawtooth')}else if(p.k==='car'){tone(120,.25,.25,0,'sawtooth');tone(180,.2,.4,.2,'sawtooth')}else tone(70,.3,.8,0,'sawtooth')}
+ let p=null;for(const q of props)if((q.k==='tank'||q.k==='jet'||q.k==='car')&&!q.off&&!q.remote&&dist(me,q)<85&&(!p||dist(me,q)<dist(me,p)))p=q;if(!p)return;me.veh=p;me.x=p.x;me.y=p.y;me.a=p.a;me.fuel=p.liner?90:20;if(p.liner){me.msg='✈ 여객기 탑승! 하늘을 날아요 (90초)';me.msgT=T}if(p.k==='car'&&era!=='mid'){me.msg=`🏎 ${SCN[p.sc]} 탑승!`;me.msgT=T}if(p.k==='car'&&era==='mid'){tone(620,.2,.25,0,'sawtooth');tone(480,.18,.35,.22,'sawtooth')}else if(p.k==='car'){tone(120,.25,.25,0,'sawtooth');tone(180,.2,.4,.2,'sawtooth')}else tone(70,.3,.8,0,'sawtooth')}
 function cannon(jet){let d=jet?160:115;if(!jet)while(d<380){const q={x:me.x+Math.cos(me.a)*d,y:me.y+Math.sin(me.a)*d};if(foes.some(f=>!f.dead&&dist(f,q)<30)||obs.some(o=>dist(o,q)<o.r))break;d+=10}
  const e={k:'gr',x:me.x+Math.cos(me.a)*d|0,y:me.y+Math.sin(me.a)*d|0};bombs.push({...e,t:jet?.6:.15,mine:true,z:jet?0:me.z});send({...e});hiss(.5,.4,600)}
 function solid(f){for(const o of obs){if(!zok(o,f.z))continue;const d=dist(f,o),m=o.r+12;if(o.r&&d<m&&d){f.x=o.x+(f.x-o.x)/d*m;f.y=o.y+(f.y-o.y)/d*m}}
@@ -931,6 +932,26 @@ function busModel(g,col){const m=M(col,{metalness:.4,roughness:.4}),wt=M('#f2f2e
  const sg=new V.Mesh(new V.PlaneGeometry(22,4.4),new V.MeshBasicMaterial({map:signTex('77 순환'),toneMapped:false}));sg.position.set(46.2,28.5,0);sg.rotation.y=Math.PI/2;g.add(sg);
  for(const z of[-8,8]){add(g,box(1,3,5),hl,46.2,10,z);add(g,box(1,3,5),M('#a8141a',{emissive:'#ff2020',emissiveIntensity:.5}),-46.2,12,z)}
  const wh=[];for(const x of[-30,30])for(const z of[-13.5,13.5]){const w=add(g,cyl(7,7,4,16),tire,x,7,z);w.rotation.x=Math.PI/2;add(w,cyl(4,4,4.3,10),rim,0,0,0);wh.push(w)}return{wh,hl}}
+const LINERW=[];let winTex=null;
+function liner(){const u=new V.Group(),W=M('#f4f5f7',{metalness:.3,roughness:.35}),B=M('#1f4fa8',{metalness:.3,roughness:.4}),Rd=M('#d42a2a',{metalness:.2,roughness:.45,side:V.DoubleSide}),Gr=M('#b9bec4',{metalness:.6,roughness:.35,side:V.DoubleSide}),Dk=M('#1a2230',{metalness:.7,roughness:.15}),tire=M('#151515'),A=(g,m,x,y,z)=>add(u,g,m,x,y,z);
+ if(!winTex){const c=document.createElement('canvas');c.width=1024;c.height=32;const x=c.getContext('2d');x.fillStyle='#f4f5f7';x.fillRect(0,0,1024,32);x.fillStyle='#202a36';for(let i=6;i<1024;i+=24){x.beginPath();x.roundRect?x.roundRect(i,7,12,18,5):x.rect(i,7,12,18);x.fill()}winTex=new V.CanvasTexture(c);winTex.encoding=V.sRGBEncoding}
+ const wm=new V.MeshStandardMaterial({map:winTex,emissive:'#ffd890',emissiveMap:winTex,emissiveIntensity:0,roughness:.35});LINERW.push(wm);
+ const f=A(cyl(8.5,8.5,96,28),W,0,22,0);f.rotation.z=Math.PI/2;A(ball(1,28),W,48,22,0).scale.set(19,8.5,8.5);const tc=A(cyl(8.5,1.8,32,28),W,-64,24,0);tc.rotation.z=Math.PI/2;
+ A(box(98,1.8,17.6),B,0,17.6,0);for(const z of[-1,1]){const w=new V.Mesh(new V.PlaneGeometry(86,2.4),wm);w.position.set(2,24.5,z*8.32);if(z<0)w.rotation.y=Math.PI;u.add(w)}
+ A(box(7,2.4,10),Dk,57,25.6,0).rotation.z=-.45;for(const z of[-8.3,8.3])A(box(3.5,6,.3),Gr,44,22,z);
+ const wing=(pts,y,mat,thick)=>{for(const sg of[1,-1]){const sh=new V.Shape();sh.moveTo(pts[0][0],pts[0][1]*sg);for(const q of pts.slice(1))sh.lineTo(q[0],q[1]*sg);const g=new V.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:false});const o=new V.Mesh(g,mat);o.rotation.x=Math.PI/2;o.position.y=y;o.castShadow=o.receiveShadow=true;u.add(o)}};
+ wing([[10,0],[-22,60],[-29,60],[-17,0]],17,Gr,1.6);for(const z of[-60,60]){const wl=A(box(5,8,.8),Rd,-26,20.5,z);wl.rotation.z=-.3}
+ wing([[-56,0],[-70,23],[-75,23],[-67,0]],26,Gr,1);
+ {const sh=new V.Shape();sh.moveTo(-50,29);sh.lineTo(-73,54);sh.lineTo(-80,54);sh.lineTo(-78,29);const g=new V.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:false});g.translate(0,0,-.8);const o=new V.Mesh(g,Rd);o.castShadow=true;u.add(o);
+  const c=document.createElement('canvas');c.width=128;c.height=96;const x=c.getContext('2d');x.fillStyle='#fff';x.font='900 52px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('LZ',64,50);const lt=new V.CanvasTexture(c);
+  for(const z of[-1,1]){const l=new V.Mesh(new V.PlaneGeometry(13,10),new V.MeshStandardMaterial({map:lt,transparent:true}));l.position.set(-72,41,z*.85);if(z<0)l.rotation.y=Math.PI;u.add(l)}}
+ {const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#1f4fa8';x.font='italic 900 46px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('LAST AIR',256,34);const lt=new V.CanvasTexture(c);
+  for(const z of[-1,1]){const l=new V.Mesh(new V.PlaneGeometry(30,3.8),new V.MeshStandardMaterial({map:lt,transparent:true}));l.position.set(14,28.4,z*5.9);l.rotation.x=z*-.75;if(z<0)l.rotation.y=Math.PI;u.add(l)}}
+ for(const z of[-22,22]){const e=A(cyl(4.2,3.6,17,20),Gr,3,11.5,z);e.rotation.z=Math.PI/2;const ia=A(cyl(3.5,3.5,.6,20),Dk,11.7,11.5,z);ia.rotation.z=Math.PI/2;A(box(9,4.5,1.2),Gr,-1,15.5,z)}
+ A(cyl(.8,.8,12,8),Gr,46,8,0);const nw=A(cyl(2.6,2.6,2.4,14),tire,46,2.6,0);nw.rotation.x=Math.PI/2;
+ for(const z of[-8,8]){A(cyl(1,1,13,8),Gr,-6,8.5,z);for(const x of[-9,-3]){const w=A(cyl(3,3,2.4,14),tire,x,3,z);w.rotation.x=Math.PI/2}}
+ {const bl=new V.MeshStandardMaterial({color:'#f33',emissive:'#ff2020',emissiveIntensity:1.6});A(ball(.9,8),bl,-8,13,0);A(ball(.7,8),new V.MeshStandardMaterial({color:'#3f3',emissive:'#20ff40',emissiveIntensity:1.6}),-29,17,60);A(ball(.7,8),bl,-29,17,-60)}
+ return u}
 function colOn(C,on){for(const w of C.W){const i=WALLS.indexOf(w);if(on&&i<0)WALLS.push(w);if(!on&&i>=0)WALLS.splice(i,1)}for(const o of C.O){const i=obs.indexOf(o);if(on&&i<0)obs.push(o);if(!on&&i>=0)obs.splice(i,1)}}
 const AIR=(()=>{const G=new V.Group(),TN=new V.Group(),S=new V.Group();sc.add(G,TN,S);const col={W:[],O:[]},scol={W:[],O:[]},tcol={W:[],O:[]};
  const seg=(a,b,c,d,C,r)=>{const w=[a,b,c,d,null,null,r];WALLS.push(w);C.W.push(w)},rect=(x0,y0,x1,y1,C)=>{seg(x0,y0,x1,y0,C);seg(x1,y0,x1,y1,C);seg(x1,y1,x0,y1,C);seg(x0,y1,x0,y0,C)},ob=(x,y,r,C)=>{const o={x,y,r,k:'hid'};obs.push(o);C.O.push(o)};
@@ -958,12 +979,13 @@ const AIR=(()=>{const G=new V.Group(),TN=new V.Group(),S=new V.Group();sc.add(G,
  {const r=new V.Mesh(new V.CylinderGeometry(70,70,140,24,1,true,Math.PI/2,Math.PI),met);r.rotation.x=Math.PI/2;r.position.set(2510,0,710);r.castShadow=r.receiveShadow=true;G.add(r);
   const bw=new V.Mesh(new V.CircleGeometry(70,24,0,Math.PI),met);bw.position.set(2510,0,640.5);G.add(bw);seg(2440,640,2580,640,col);seg(2440,640,2440,780,col);seg(2580,640,2580,780,col)}
  // 비행기(계류장·격납고)
- for(const[x,z]of[[2090,700],[2250,700],[2510,705]]){const j=jet();j.scale.setScalar(1.6);j.position.set(x,17,z);j.rotation.y=-Math.PI/2;G.add(j);for(const dz of[-14,14])A(cyl(2,2,14),M('#222'),x+dz,7,z-6);A(cyl(2,2,14),M('#222'),x,7,z+30);ob(x,z,26,col);ob(x,z+40,18,col);ob(x,z-40,18,col)}
- for(const x of[2090,2250]){const st=A(box(10,2,30),M('#ddd'),x+30,11,700);st.rotation.x=.5;A(box(12,8,14),M('#e8b923'),x+30,4,722);ob(x+30,712,12,col)}
+ for(const[x,z]of[[2510,705]]){const j=jet();j.scale.setScalar(1.6);j.position.set(x,17,z);j.rotation.y=-Math.PI/2;G.add(j);for(const dz of[-14,14])A(cyl(2,2,14),M('#222'),x+dz,7,z-6);A(cyl(2,2,14),M('#222'),x,7,z+30);ob(x,z,26,col);ob(x,z+40,18,col);ob(x,z-40,18,col)}
+ {const L=liner();L.position.set(2110,0,705);L.rotation.y=Math.PI;G.add(L);for(let i=0;i<5;i++)ob(2110+110*(i/4-.5),705,15,col);for(const dz of[-22,22])ob(2108,705+dz,7,col);
+  const bm=M('#c9ccd0',{metalness:.5,roughness:.4});A(box(78,9,9),bm,2028,19,722);A(box(9,9,10),bm,2066,19,716);A(cyl(1.6,1.6,15),M('#5d636b'),2035,7.5,722);A(box(5,3,7),M('#333'),2035,1.5,722);ob(2035,722,5,col)}
  {const ft=new V.Group();ft.position.set(2170,0,790);G.add(ft);A(box(40,14,16),wt,0,10,0,ft);A(cyl(7,7,30,14),M('#d9d9d9',{metalness:.6}),-4,20,0,ft).rotation.z=Math.PI/2;A(box(12,16,16),M('#c0392b'),18,11,0,ft);ob(2170,790,20,col)}
  {const wp=A(cyl(.8,.8,30),M('#ddd'),2640,15,860);const so=A(cyl(1.5,4,16,10),M('#ff6a1a'),2632,28,860);so.rotation.z=Math.PI/2}
  {const bs=new V.Group();bs.position.set(1950,0,790);bs.rotation.y=0;G.add(bs);busModel(bs,'#2c6fbb');ob(1930,790,18,col);ob(1970,790,18,col)}
- const tp=jet();tp.scale.setScalar(1.6);G.add(tp);
+ const tp=liner();G.add(tp);const sky2=liner();sky2.scale.setScalar(1.2);sc.add(sky2);
  // 터널(현대·중세 모두)
  const rock=M('#fff',{map:tex('#6e6a60',.45,4),flatShading:true}),tc=M('#8f8c84');
  for(const dz of[-85,85]){const h=A(ball(1,18),rock,1620,0,800+dz,TN);h.scale.set(95,120,55)}{const h=A(ball(1,18),rock,1620,102,800,TN);h.scale.set(80,40,40)}A(box(184,10,64),rock,1620,66,800,TN);
@@ -981,9 +1003,9 @@ const AIR=(()=>{const G=new V.Group(),TN=new V.Group(),S=new V.Group();sc.add(G,
   A(box(1.2,22,28),gls,-5,13,0,g);for(const z of[-14,14])A(box(1.4,24,1.4),pst,-5,12,z,g);A(box(12,1.5,32),pst,-1,25,0,g);A(box(5,1.2,22),bnc,-2,8,0,g);for(const z of[-9,9])A(box(4,7,1),pst,-2,3.5,z,g);
   A(box(1,16,8),adM,-4.4,13,-10,g);A(cyl(.7,.7,34),pst,3,17,17,g);const sg=new V.Mesh(new V.PlaneGeometry(14,2.8),sgM);sg.position.set(3,33,17);sg.rotation.y=Math.PI/2;g.add(sg);
   const p1=lp(St,-5,-14),p2=lp(St,-5,14);seg(p1.x,p1.y,p2.x,p2.y,scol,5)}
- return{G,TN,S,col,scol,tcol,tp,lightM,lights,stops,lp}})();
+ return{G,TN,S,col,scol,tcol,tp,sky2,lightM,lights,stops,lp}})();
 function airDraw(t){const n=ATM.n;AIR.lightM.emissiveIntensity=.3+n*2.2;for(const s of AIR.lights){s.visible=n>.1;s.material.opacity=n}
- const p=AIR.tp,c=(t/1000)%42;if(era==='mid'){p.visible=false;return}p.visible=c<34;let x=2040,y=17,pitch=0;if(c>6){const u=c-6;x=2040+.5*6.4*Math.min(u,12)**2+(u>12?76.8*(u-12)+(u-12)**2*3:0);if(c>15){const w=c-15;y=17+w*w*5;pitch=Math.min(.28,w*.06)}}p.position.set(x,y,905);p.rotation.set(0,0,pitch)}
+ const p=AIR.tp,c=(t/1000)%42;if(era==='mid'){p.visible=false;AIR.sky2.visible=false;return}p.visible=c<34;let x=2075,y=17,pitch=0;if(c>6){const u=c-6;x=2075+.5*6.4*Math.min(u,12)**2+(u>12?76.8*(u-12)+(u-12)**2*3:0);if(c>15){const w=c-15;y=17+w*w*5;pitch=Math.min(.28,w*.06)}}p.position.set(x,y-17,905);p.rotation.set(0,0,pitch);const q=AIR.sky2,ct=(t/1000)%70;q.visible=true;q.position.set(-1800+ct*90,520,300+Math.sin(t/9000)*80);q.rotation.set(0,0,0);for(const m of LINERW)m.emissiveIntensity=ATM.n*1.3}
 function roadEra(){const md=era==='mid';AIR.G.visible=AIR.S.visible=!md;colOn(AIR.col,!md);colOn(AIR.scol,!md);for(const m of ROAD.asM)m.color.set(md?'#b08b60':'#55585e');for(const m of ROAD.swM)m.color.set(md?'#a99d89':'#e2ded6');for(const o of ROAD.ln)o.visible=!md;for(const L of ROAD.lamps){L.mo.visible=!md;L.md.visible=md}
  for(const l of ROAD.PL)l.color.set(md?'#ffab55':'#ffd9a0');ROAD.FL.color.set(md?'#ffc98a':'#fff3dc');ROAD.FL.angle=md?.6:.42}
 function roadNight(dt){const n=ATM.n,md=era==='mid';ROAD.head.emissiveIntensity=n*2.4;ROAD.fire.emissiveIntensity=n*1.3;ROAD.FL.intensity=me&&mode&&!(me.z<-50)?n*.55:0;for(const l of hLights)l.intensity=1.5-.8*n;
@@ -992,8 +1014,11 @@ function roadNight(dt){const n=ATM.n,md=era==='mid';ROAD.head.emissiveIntensity=
  const near=ROAD.lamps.map(L=>[Math.hypot(L.x-me.x,L.y-me.y),L]).sort((a,b)=>a[0]-b[0]);ROAD.PL.forEach((l,i)=>{const L=near[i][1],P=md?L.m:L.h;l.position.set(P[0],P[1]-4,P[2]);l.intensity=n*(md?.8:1)})}
 function setTod(t){C.tod=t;save();for(const[id,k]of[['todD','day'],['todN','night']]){const b=$(id);if(!b)continue;const on=k===t;b.style.background=on?(k==='night'?'#2b3a6b':'#c8641e'):'';b.style.color=on?'#fff':'';b.style.borderColor=on?'#fff':''}}
 let miniT=0;
-function mini(t){const c=$('mini');c.hidden=!mode;if(!mode||t-miniT<66)return;miniT=t;const x=c.getContext('2d'),S=256,W=650,k=S/2/W,md=era==='mid',X=v=>S/2+(v-me.x)*k,Y=v=>S/2+(v-me.y)*k;
- x.save();x.clearRect(0,0,S,S);x.beginPath();x.arc(S/2,S/2,S/2,0,7);x.clip();x.fillStyle=md?'#4d5a33':'#3f5a35';if(ATM.n>.5)x.fillStyle=md?'#262b1c':'#1e2b22';x.fillRect(0,0,S,S);
+function mini(t){const c=$('mini');c.hidden=!mode;const F=$('bigmap');if(!mode&&F.style.display!=='none')F.style.display='none';if(!mode||t-miniT<66)return;miniT=t;drawMap(c,256,me.x,me.y,650,true);
+ if(F.style.display!=='none'){const y0=arenaK?-700:60;drawMap($('bigC'),1024,1400,(y0+1560)/2,1370,false)}}
+function toggleMap(){const F=$('bigmap'),on=F.style.display==='none';F.style.display=on?'flex':'none';if(on){document.exitPointerLock?.();miniT=0}}
+function drawMap(c,S,cx,cy,W,round){const x=c.getContext('2d'),k=S/2/W,q2=round?1:2.2,md=era==='mid',X=v=>S/2+(v-cx)*k,Y=v=>S/2+(v-cy)*k;
+ x.save();x.clearRect(0,0,S,S);x.beginPath();if(round)x.arc(S/2,S/2,S/2,0,7);else x.rect(0,0,S,S);x.clip();x.fillStyle=md?'#4d5a33':'#3f5a35';if(ATM.n>.5)x.fillStyle=md?'#262b1c':'#1e2b22';x.fillRect(0,0,S,S);
  x.lineCap='round';const rc=md?'#b39a72':'#8d9096',sw=md?'#9a8f7c':'#c9c5bc';
  for(const[r,w,q]of[[RD.ri,RD.wi,RD.sw],[RD.ro,RD.wo,RD.so]]){x.strokeStyle=sw;x.lineWidth=(w+q)*2*k;x.beginPath();x.arc(X(800),Y(800),r*k,0,7);x.stroke();x.strokeStyle=rc;x.lineWidth=w*2*k;x.beginPath();x.arc(X(800),Y(800),r*k,0,7);x.stroke()}
  for(const q of RD.K)for(const[w,col]of[[(RD.wi+RD.sw)*2,sw],[RD.wi*2,rc]]){x.strokeStyle=col;x.lineWidth=w*k;x.beginPath();x.moveTo(X(q.x0),Y(q.y0));x.lineTo(X(q.x1),Y(q.y1));x.stroke()}
@@ -1001,13 +1026,15 @@ function mini(t){const c=$('mini');c.hidden=!mode;if(!mode||t-miniT<66)return;mi
  x.fillStyle=md?'#8a7f6d':'#c98a6d';for(const H of HOUSES){x.save();x.translate(X(H.x),Y(H.y));x.rotate(-H.r);x.fillRect(-100*k,-100*k,200*k,200*k);x.restore()}
  x.fillStyle=md?'#9a9182':'#d8d2c4';x.fillRect(X(670),Y(750),260*k,100*k);
  if(arenaK){x.fillStyle=arenaK==='castle'?'#3a3340':'#4a4f57';const a=arenaK==='castle'?CS:90;x.fillRect(X(BC.x-a),Y(BC.y-a),2*a*k,2*a*k)}
- const z=zone();if(z<5e3){x.strokeStyle='#5aa9ff';x.lineWidth=3;x.beginPath();x.arc(X(800),Y(800),z*k,0,7);x.stroke()}
- for(const q of crates)if(q.t<=0){x.fillStyle='#e0a64a';x.fillRect(X(q.x)-3,Y(q.y)-3,6,6)}
- const dot=(o,col,r)=>{x.fillStyle=col;x.beginPath();x.arc(X(o.x),Y(o.y),r,0,7);x.fill()};
- if(explore){for(const c of ncars){x.fillStyle=c.col;x.save();x.translate(X(c.x),Y(c.y));x.rotate(c.a);x.fillRect(-7,-3.5,14,7);x.restore()}for(const f of cits)dot(f,'#f4f4f4',3)}
+ const z=zone();if(z<5e3){x.strokeStyle='#5aa9ff';x.lineWidth=3*q2;x.beginPath();x.arc(X(800),Y(800),z*k,0,7);x.stroke()}
+ for(const q of crates)if(q.t<=0){x.fillStyle='#e0a64a';x.fillRect(X(q.x)-3*q2,Y(q.y)-3*q2,6*q2,6*q2)}
+ const dot=(o,col,r)=>{x.fillStyle=col;x.beginPath();x.arc(X(o.x),Y(o.y),r*q2,0,7);x.fill()};
+ if(explore){for(const c of ncars){x.fillStyle=c.col;x.save();x.translate(X(c.x),Y(c.y));x.rotate(c.a);x.fillRect(-7*q2,-3.5*q2,14*q2,7*q2);x.restore()}for(const f of cits)dot(f,'#f4f4f4',3)}
  if(mode==='ai'){for(const f of foes)if(!f.dead)dot(f,f.big?'#ff2a6a':'#ff4a3a',f.big?7:4.5);if(war)for(const f of allies)if(!f.dead)dot(f,'#4da3ff',4.5);if(inf&&boss&&!boss.dead&&boss.hp>0)dot(boss,'#c040ff',10)}
- x.translate(S/2,S/2);x.rotate(me.a+Math.PI/2);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(0,-11);x.lineTo(8,8);x.lineTo(0,4);x.lineTo(-8,8);x.closePath();x.fill();x.stroke();x.restore();
- x.strokeStyle='#fffc';x.lineWidth=4;x.beginPath();x.arc(S/2,S/2,S/2-2,0,7);x.stroke();x.fillStyle='#fff';x.font='bold 22px system-ui';x.textAlign='center';x.fillText('N',S/2,24)}
+ if(!round){x.fillStyle='#fff';x.strokeStyle='#000a';x.lineWidth=6;x.font='800 26px system-ui';x.textAlign='center';x.textBaseline='middle';const lab=(t,a,b)=>{x.strokeText(t,X(a),Y(b));x.fillText(t,X(a),Y(b))};
+  lab(md?'🏰 성':'🏢 아파트',800,800);lab('🚇 터널',1620,600);if(!md){lab('✈ 공항',2170,560);lab('🛫 활주로',2330,980)}if(arenaK)lab(arenaK==='castle'?'🐉 어두운 성':'🤖 지하 기지',BC.x,BC.y-CS-30);lab('나',me.x,me.y-34)}
+ x.translate(X(me.x),Y(me.y));x.scale(q2,q2);x.rotate(me.a+Math.PI/2);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(0,-11);x.lineTo(8,8);x.lineTo(0,4);x.lineTo(-8,8);x.closePath();x.fill();x.stroke();x.restore();
+ x.strokeStyle='#fffc';x.lineWidth=4;x.beginPath();if(round)x.arc(S/2,S/2,S/2-2,0,7);else x.rect(2,2,S-4,S-4);x.stroke();x.fillStyle='#fff';x.font=`bold ${round?22:34}px system-ui`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText('N',S/2,round?24:40)}
 // ===== 탐험 모드: 시민과 자동차 =====
 const SEA={spring:'🌸 봄',summer:'☀️ 여름',autumn:'🍁 가을',winter:'❄️ 겨울'};
 function exploreStart(){const md=era==='mid',CL=md?['#7a5a3a','#5d6b3a','#8a3b3b','#4a4f6b','#a08a62','#6b4a6b']:['#2f6fb5','#c0392b','#e8e2d0','#2b2b2e','#27ae60','#c96f9a','#e67e22','#7f8c8d'],PN=md?['#4a3a2a','#3a3a30','#5a4632']:['#2b3a55','#1f1f22','#6b6b6b','#8a7a5a'];
@@ -1088,6 +1115,7 @@ function spawnLoot(seed,ai){const PL=era==='mid'?POOLM:POOL;lootG.traverse(m=>{m
 function jet(){const u=new V.Group();add(u,cyl(7,7,60),grey,0,0,0).rotation.z=1.5708;add(u,cyl(0,7,22),grey,41,0,0).rotation.z=-1.5708;add(u,box(20,2,76),grey,-4,0,0);add(u,box(10,2,32),grey,-28,0,0);add(u,box(12,18,2),grey,-28,10,0);add(u,ball(5),glass,16,6,0).scale.x=2;return u}
 for(const p of props){const u=new V.Group();u.position.set(p.x,0,p.y);u.rotation.y=-p.a;sc.add(u);p.u=u;
  if(p.k==='tank'){for(const z of[-17,17]){add(u,box(78,15,11),dark,0,8,z);for(let i=-3;i<4;i+=2)add(u,cyl(6,6,13),steel,i*10,7,z).rotation.x=1.5708}add(u,box(70,16,28),army,0,20,0);add(u,cyl(15,19,14,8),army,-6,35,0);add(u,cyl(2.5,2.5,52),army,30,36,0).rotation.z=1.5708}
+ else if(p.k==='jet'&&p.liner)u.add(liner());
  else if(p.k==='jet'){const j=jet();j.position.y=17;u.add(j);for(const z of[-14,14])add(u,cyl(2,2,14),dark,-6,7,z);add(u,cyl(2,2,14),dark,24,7,0)}
  else if(p.k==='cont'){const m=M(['#8c3b2e','#2e5b7a','#b98a2c'][p.x%3|0]);add(u,box(92,46,32),m,0,23,0);for(let i=-4;i<5;i++)add(u,box(3,42,34),m,i*10,23,0)}
  else if(p.k==='wall'){add(u,box(80,42,14),concrete,0,21,0);add(u,box(84,8,24),concrete,0,4,0)}
@@ -1309,7 +1337,7 @@ function portrait(c,L,face){const key=Object.values(L)+face;if(c.dataset.k===key
 function dress(){menu(`<h2>캐릭터 꾸미기</h2><canvas id="pre" width="128" height="160" style="width:120px"></canvas>`+Object.entries(LOOK).map(([k,[n,o]])=>`<label>${n} <select id="s_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${C.look[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')+'<button onclick="home()">저장하고 나가기</button>');
  const show=()=>portrait($('pre'),C.look,C.look.face);for(const k in LOOK)$("s_"+k).onchange=e=>{C.look[k]=e.target.value;save();show()};show()}
 $('jump').onpointerdown=()=>keys.j=1;$('base').onpointerdown=e=>{e.preventDefault();baseGo()};$('ride').onpointerdown=ride;$('door').onpointerdown=e=>{e.preventDefault();useDoor()};$('up').onpointerdown=e=>{e.preventDefault();stairGo(1)};$('dn').onpointerdown=e=>{e.preventDefault();stairGo(-1)};
-const K={Digit1:'o1',Digit2:'o2',Digit3:'o3',KeyR:'r',Space:'j',KeyE:'e',KeyQ:'q',KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d'};
+const K={KeyM:'mp',Digit1:'o1',Digit2:'o2',Digit3:'o3',KeyR:'r',Space:'j',KeyE:'e',KeyQ:'q',KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d'};
 onkeydown=e=>{if(K[e.code])keys[K[e.code]]=1};onkeyup=e=>{if(K[e.code])keys[K[e.code]]=0};
 home();requestAnimationFrame(loop);
 </script></body></html>
