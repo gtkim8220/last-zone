@@ -43,7 +43,7 @@ Object.assign(GUNS,{dg:['단검',18,.3,1,0,0,.05,999,0,1],sw:['장검',30,.55,1,
 Object.assign(GSND,{dg:[.07,5000],sw:[.12,3800],ax:[.18,2200],sp:[.12,3000],bw:[.1,1200],cb:[.14,900]});
 var era='modern',night=false,explore=false,season='summer',cits=[],ncars=[],envD=null,envN=null,inf=false,boss=null,war=false,allies=[],order='follow';const MIDW=['dg','sw','ax','sp','bw','cb'],WN=()=>era==='mid'?'무기':'총';
 const COL=['#2f7d5b','#3766b0','#7a4fa3'];
-let room=null,me,foes=[],shots=[],bombs=[],crates=[],puffs=[],mode=null,keys={},move=null,aim=null,fire=false,T=0,sent=0,gid,seq=0,fx=[],dmg={},seen={},done={};
+let mates=[],mateN=0,room=null,me,foes=[],shots=[],bombs=[],crates=[],puffs=[],mode=null,keys={},move=null,aim=null,fire=false,T=0,sent=0,gid,seq=0,fx=[],dmg={},seen={},done={};
 // 인간 대전 연결: claude.ai 의 room 기능 대신 우리 서버(/ws)를 써요. 쓰는 방법(presence·peers·onPeers)은 똑같아요.
 function makeRoom(){const ps=new Map(),cbs=[];let ws,myId=null,mine={},min=7,ok=false;
  const fire=()=>cbs.forEach(f=>{try{f()}catch(e){}}),merge=(q,o)=>{for(const k in o){if(o[k]===null)delete q[k];else q[k]=o[k]}return q};
@@ -126,7 +126,7 @@ function start(go,host,inf0){
  const i=go?go.list.indexOf(room.peers().find(p=>p.sameTab).peer):0,n=go?go.list.length:8,a=i/n*6.283;
  me={x:800+720*Math.cos(a),y:800+720*Math.sin(a),a:0,hp:500,armor:0,mat:40,guns:[],gun:null,out:false,gr:1,nk:0,steak:0,cd:0,mag:{},res:200,rl:0,wave:1,next:inf?20:30,kills:0,bossK:0,z:0,vz:0,veh:null};for(const p of props){p.remote=false;park(p,...p.home,false);if(p.off)for(const o of p.cols)o.r=0}clearChunks();for(const H of DOORS){setDoor(H,false,true);H.dr=0;H.pv.rotation.y=0}spawnLoot(go?[...go.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7):Date.now()|0,!go)
  foes=go||war||explore?[]:[...Array(7)].map((_,k)=>{const b=(k+1)/8*6.283;return{x:800+720*Math.cos(b),y:800+720*Math.sin(b),a:0,hp:100,cd:2,w:R()*6,name:botName()}});
- allies=[];if(war)warStart();cits=[];ncars=[];if(explore)exploreStart();
+ allies=[];if(war)warStart();cits=[];ncars=[];mates=[];if(explore)exploreStart();
  crates=[...Array(30)].map((_,k)=>({x:100+(k*523)%1400,y:100+(k*877+k*k*31)%1400,t:0}));
  if(go)room.presence({st:'play',go:host?go:null,g:gid,x:me.x,y:me.y,a:0,look:C.look,name:C.name,v:-1,z:0,dead:false,dmg:{},fx:[]});
  $('menu').hidden=true;$('face').hidden=false;$('x').hidden=$('fire').hidden=false;equip();$('bar').hidden=false;bar()}
@@ -178,6 +178,12 @@ function hurt(f,d){
  else if(mode==='pvp'){dmg[f.id]=(dmg[f.id]||0)+d;me.mat+=1}
  else{f.hp-=d;if(f.hp<=0&&!f.dead){f.dead=true;me.kills=(me.kills||0)+1;qAdd('kill');C.money+=100;me.killAt=T;save();me.mat+=20;me.res+=10;puffs.push({x:f.x,y:f.y,t:.6,r:40});bar()}}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+// 탐험 모드: 같은 시대(현대/중세)로 탐험 중인 사람끼리 서로 보여요
+function mateSync(){const ps=room?room.peers():[],old=mates;
+ mates=ps.filter(p=>!p.sameTab&&p.presence.st==='explore'&&p.presence.ex===era&&p.presence.x!=null).map(p=>{const q=p.presence,o=old.find(f=>f.id===p.peer);return{id:p.peer,x:o?o.x+(q.x-o.x)*.3:+q.x,y:o?o.y+(q.y-o.y)*.3:+q.y,a:+q.a||0,z:o?o.z+((+q.z||0)-o.z)*.3:+q.z||0,v:q.v??-1,look:fixLook(q.look),name:cleanName(q.name)||'탐험가'}});
+ for(const f of mates)if(!old.some(o=>o.id===f.id)){me.msg=`👋 ${f.name}님이 같이 탐험해요`;me.msgT=T;tone(660,.12,.15);tone(880,.12,.2,.1)}
+ for(const o of old)if(!mates.some(f=>f.id===o.id)){me.msg=`👋 ${o.name}님이 탐험을 끝냈어요`;me.msgT=T}
+ if(T-sent>.1){sent=T;room?.presence({st:'explore',ex:era,x:me.x|0,y:me.y|0,a:+me.a.toFixed(2),z:me.z|0,v:me.veh?props.indexOf(me.veh):-1,look:C.look,name:C.name}).catch(()=>{})}}
 function sync(){
  const ps=room.peers(),old=foes;
  foes=ps.filter(p=>!p.sameTab&&p.presence.g===gid).map(p=>{
@@ -193,7 +199,7 @@ function end(win){const m=mode;$('boss').hidden=$('base').hidden=true;
  menu(`<h1>${win?(m==='ai'?'2분 생존, 클리어!':'최후의 생존자!'):'탈락'}</h1><button onclick="pick()">다시 하기</button><button onclick="home()">메인 화면</button>`)}
 const zone=()=>mode==='ai'?1e9:Math.max(150,1150-Math.max(0,T-20)*7);
 function step(dt){
- T+=dt;if(mode==='pvp')sync();if(keys.mp){keys.mp=0;toggleMap()}
+ T+=dt;if(mode==='pvp')sync();else if(explore)mateSync();if(keys.mp){keys.mp=0;toggleMap()}
  if(keys.e){keys.e=0;ride()}if(keys.pk){keys.pk=0;if(TKG)tkdHit();else parkAct()}if(war){if(keys.o1){keys.o1=0;setOrder('follow')}if(keys.o2){keys.o2=0;setOrder('charge')}if(keys.o3){keys.o3=0;setOrder('hold')}}if(keys.q){keys.q=0;if(baseTx)baseGo();else useDoor()}
  const v=me.veh,jet=v?.k==='jet',car=v?.k==='car',sp=v?(jet?2.2:car?(era==='mid'?1.9:2.7):.85):1;
  if(me.ride){}else if(!v){const gz=groundAt(me,me.z);if(keys.j&&me.z<=gz+.5)me.vz=80;me.vz-=200*dt;me.z=Math.max(gz,me.z+me.vz*dt);if(me.z<=gz)me.vz=0}else if(jet){me.z+=(150-me.z)*Math.min(1,dt*1.5);me.fuel-=dt}else me.z=car?12:24;
@@ -239,7 +245,7 @@ function step(dt){
  if(dist(me,{x:800,y:800})>zone())me.hp-=6*dt;
  if(mode==='pvp'&&T-sent>.1){sent=T;room.presence({x:me.x|0,y:me.y|0,a:+me.a.toFixed(2),out:me.out,v:me.veh?props.indexOf(me.veh):-1,z:me.z|0,dmg,fx}).catch(()=>{})}
  const left=foes.filter(f=>!f.dead).length;
- $('hud').textContent=`${C.name?'['+C.name+']  ':''}체력 ${Math.max(0,Math.ceil(me.hp))}  ${era==='mid'?'화살':'탄약'} ${me.gun&&GUNS[me.gun][9]?'근접 무기':me.rl>0?'장전 중':(me.mag[me.gun]??'-')+' / '+me.res}${explore?`  🧭 탐험 모드 · ${SEA[season]} · ${night?'🌙 밤':'☀️ 낮'} (${Math.ceil((300-T%300)/60)}분 안에 ${night?'아침':'밤'})`:war?`  ⚔ ${me.wave}/3차 전투  아군 ${allies.filter(f=>!f.dead).length}  적 ${left}  명령: ${ORD[order]}`:mode==='ai'?(inf?`  ♾ ${Math.floor(T/60)}:${String(Math.floor(T%60)).padStart(2,'0')}  ${me.wave}차  처치 ${me.kills}`:`  남은 시간 ${Math.max(0,Math.ceil(120-T))}초  ${me.wave}차`):''}  방어구 Lv${me.armor}  재료 ${me.mat}  돈 ${C.money}원  생존 ${left+1}${!me.guns.length?`  (맨손! 건물 안에서 ${WN()}를 찾으세요)`:me.out?'':era==='mid'?'  (무기 꺼내기를 눌러야 공격)':'  (총 뽑기를 눌러야 발사)'}${T-(me.msgT??-9)<2.5?'  ★ '+me.msg:''}`;
+ $('hud').textContent=`${C.name?'['+C.name+']  ':''}체력 ${Math.max(0,Math.ceil(me.hp))}  ${era==='mid'?'화살':'탄약'} ${me.gun&&GUNS[me.gun][9]?'근접 무기':me.rl>0?'장전 중':(me.mag[me.gun]??'-')+' / '+me.res}${explore?`  🧭 탐험 모드${mates.length?` · 👥 같이 탐험 ${mates.length}명`:''} · ${SEA[season]} · ${night?'🌙 밤':'☀️ 낮'} (${Math.ceil((300-T%300)/60)}분 안에 ${night?'아침':'밤'})`:war?`  ⚔ ${me.wave}/3차 전투  아군 ${allies.filter(f=>!f.dead).length}  적 ${left}  명령: ${ORD[order]}`:mode==='ai'?(inf?`  ♾ ${Math.floor(T/60)}:${String(Math.floor(T%60)).padStart(2,'0')}  ${me.wave}차  처치 ${me.kills}`:`  남은 시간 ${Math.max(0,Math.ceil(120-T))}초  ${me.wave}차`):''}  방어구 Lv${me.armor}  재료 ${me.mat}  돈 ${C.money}원  생존 ${left+1}${!me.guns.length?`  (맨손! 건물 안에서 ${WN()}를 찾으세요)`:me.out?'':era==='mid'?'  (무기 꺼내기를 눌러야 공격)':'  (총 뽑기를 눌러야 발사)'}${T-(me.msgT??-9)<2.5?'  ★ '+me.msg:''}`;
  if(me.hp<=0)end(false);
  else if(explore){}else if(war)warStep(left);
   else if(mode==='ai'){if(!inf&&T>=120)end(true);else if(!left||T>=me.next){me.wave++;me.next=T+(inf?25:30);const b=R()*6.283,r=500;
@@ -1556,10 +1562,10 @@ function drawMap(c,S,cx,cy,W,round){const x=c.getContext('2d'),k=S/2/W,q2=round?
  const z=zone();if(z<5e3){x.strokeStyle='#5aa9ff';x.lineWidth=3*q2;x.beginPath();x.arc(X(800),Y(800),z*k,0,7);x.stroke()}
  for(const q of crates)if(q.t<=0){x.fillStyle='#e0a64a';x.fillRect(X(q.x)-3*q2,Y(q.y)-3*q2,6*q2,6*q2)}
  const dot=(o,col,r)=>{x.fillStyle=col;x.beginPath();x.arc(X(o.x),Y(o.y),r*q2,0,7);x.fill()};
- if(explore){for(const c of ncars){x.fillStyle=c.col;x.save();x.translate(X(c.x),Y(c.y));x.rotate(c.a);x.fillRect(-7*q2,-3.5*q2,14*q2,7*q2);x.restore()}for(const f of cits)dot(f,'#f4f4f4',3)}
+ if(explore){for(const f of mates)dot(f,'#4cff6a',round?5:4);for(const c of ncars){x.fillStyle=c.col;x.save();x.translate(X(c.x),Y(c.y));x.rotate(c.a);x.fillRect(-7*q2,-3.5*q2,14*q2,7*q2);x.restore()}for(const f of cits)dot(f,'#f4f4f4',3)}
  if(mode==='ai'){for(const f of foes)if(!f.dead)dot(f,f.big?'#ff2a6a':'#ff4a3a',f.big?7:4.5);if(war)for(const f of allies)if(!f.dead)dot(f,'#4da3ff',4.5);if(inf&&boss&&!boss.dead&&boss.hp>0)dot(boss,'#c040ff',10)}
  if(!round){x.fillStyle='#fff';x.strokeStyle='#000a';x.lineWidth=6;x.font='800 26px system-ui';x.textAlign='center';x.textBaseline='middle';const lab=(t,a,b)=>{x.strokeText(t,X(a),Y(b));x.fillText(t,X(a),Y(b))};
-  lab(md?'🏰 성':'🏢 아파트',800,800);lab('🚇 터널',1620,600);x.font=`800 ${18}px system-ui`;for(const[t,a,b]of[['🎢 롤러코스터',-520,300],['🎡 관람차',-470,700],['🎠 회전목마',-300,930],['👻 귀신의 집',-480,1060],['🕹 오락실',-220,640],['🍔 식당',-180,1130],['🦁 동물원',-965,640],['🌿 식물원',-650,1185],['🌊 파도풀',640,1800],['🛟 유수풀',930,1990],['🌀 슬라이드',1050,1745],['🍜 라면가게',615,2075],['🐠 수족관',1605,1540],['🌾 농장',2080,1630],['🐄 동물',1990,1800],['🌽 밭',1970,1490],['📚 학원',1510,290],['🥋 태권도',1800,290]])lab(t,a,b);lab('🌊 라스트 워터파크',800,1585);x.font='800 26px system-ui';lab('🎡 라스트 랜드',-410,240);if(!md){lab('✈ 공항',2170,560);lab('🛫 활주로',2330,980)}if(arenaK)lab(arenaK==='castle'?'🐉 어두운 성':'🤖 지하 기지',BC.x,BC.y-CS-30);lab('나',me.x,me.y-34)}
+  lab(md?'🏰 성':'🏢 아파트',800,800);lab('🚇 터널',1620,600);x.font=`800 ${18}px system-ui`;for(const[t,a,b]of[['🎢 롤러코스터',-520,300],['🎡 관람차',-470,700],['🎠 회전목마',-300,930],['👻 귀신의 집',-480,1060],['🕹 오락실',-220,640],['🍔 식당',-180,1130],['🦁 동물원',-965,640],['🌿 식물원',-650,1185],['🌊 파도풀',640,1800],['🛟 유수풀',930,1990],['🌀 슬라이드',1050,1745],['🍜 라면가게',615,2075],['🐠 수족관',1605,1540],['🌾 농장',2080,1630],['🐄 동물',1990,1800],['🌽 밭',1970,1490],['📚 학원',1510,290],['🥋 태권도',1800,290]])lab(t,a,b);lab('🌊 라스트 워터파크',800,1585);x.font='800 26px system-ui';lab('🎡 라스트 랜드',-410,240);if(!md){lab('✈ 공항',2170,560);lab('🛫 활주로',2330,980)}if(arenaK)lab(arenaK==='castle'?'🐉 어두운 성':'🤖 지하 기지',BC.x,BC.y-CS-30);lab('나',me.x,me.y-34);if(explore){x.font='800 18px system-ui';for(const f of mates)lab('🧭 '+f.name,f.x,f.y-30)}}
  x.translate(X(me.x),Y(me.y));x.scale(q2,q2);x.rotate(me.a+Math.PI/2);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(0,-11);x.lineTo(8,8);x.lineTo(0,4);x.lineTo(-8,8);x.closePath();x.fill();x.stroke();x.restore();
  x.strokeStyle='#fffc';x.lineWidth=4;x.beginPath();if(round)x.arc(S/2,S/2,S/2-2,0,7);else x.rect(2,2,S-4,S-4);x.stroke();x.fillStyle='#fff';x.font=`bold ${round?22:34}px system-ui`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText('N',S/2,round?24:40)}
 // ===== 탐험 모드: 시민과 자동차 =====
@@ -1702,9 +1708,9 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
    if(u.visible){clip.visible=rp>0&&rp<.8&&!GUNS[k][8];const drop=rp<.4?rp/.4:Math.max(0,1-(rp-.4)/.4);clip.position.set(2.2,-4.6-drop*5,-10);clip.rotation.z=-.5-drop*.6}
    if(!me.out)clip.visible=false;u.scale.setScalar(.6);u.flash.visible=kick>.6}
   sun.position.set(me.x+300,450,me.y+180);mini(t);exploreDraw(dt);seasonDraw(dt);airDraw(t);houseLights(dt);arenaDraw(dt,t);for(const L of loot){L.o.visible=!L.taken&&dist(L,me)<900;if(L.o.visible){L.o.children[0].rotation.y=t/700;L.o.children[0].position.y=Math.sin(t/400+L.id)*1.2}}sun.target.position.set(me.x,0,me.y);
-  men(war?[...foes,...allies]:foes,(o,f)=>{o.scale.setScalar(f.big?1.35:1);const d=o.userData,m=Math.hypot(f.x-o.position.x,f.y-o.position.z);d.ph=(d.ph||0)+Math.min(m,8)*.18;d.fall=f.dead?(d.fall||0)+dt:0;
+  men(war?[...foes,...allies]:explore?mates:foes,(o,f)=>{o.scale.setScalar(f.big?1.35:1);const d=o.userData,m=Math.hypot(f.x-o.position.x,f.y-o.position.z);d.ph=(d.ph||0)+Math.min(m,8)*.18;d.fall=f.dead?(d.fall||0)+dt:0;
    const sw=!f.dead&&m>.05?Math.sin(d.ph)*.6:0;o.legs[0].rotation.z=sw;o.legs[1].rotation.z=-sw;for(const g of o.legs)if(g.knee)g.knee.rotation.z=-Math.abs(g.rotation.z)*.9;
-   o.position.set(f.x,(f.z||0)+Math.abs(sw)*1.5+Math.min(1,d.fall*2.5)*4,f.y);o.rotation.set(0,-f.a,Math.min(1,d.fall*2.5)*1.55);o.visible=d.fall<2.5&&!props[f.v];{const arm=mode==='pvp'?!!f.out:!!f.gun;o.arm.visible=arm;o.idle.visible=!arm;o.rifle.visible=era!=='mid';o.blade.visible=era==='mid';nameTag(o,f.name||'병사',war?(f.ally?'#1f5fd6dd':'#b8261bdd'):'#000a');o.tag.visible=!f.dead}o.face.material.map=faceTex(f.dead?'dead':f.hunt>0?'angry':f.look.face,f.look)});
+   o.position.set(f.x,(f.z||0)+Math.abs(sw)*1.5+Math.min(1,d.fall*2.5)*4,f.y);o.rotation.set(0,-f.a,Math.min(1,d.fall*2.5)*1.55);o.visible=d.fall<2.5&&!props[f.v];{const arm=mode==='pvp'?!!f.out:!!f.gun;o.arm.visible=arm;o.idle.visible=!arm;o.rifle.visible=era!=='mid';o.blade.visible=era==='mid';nameTag(o,f.name||'병사',war?(f.ally?'#1f5fd6dd':'#b8261bdd'):explore?'#2e7d32dd':'#000a');o.tag.visible=!f.dead}o.face.material.map=faceTex(f.dead?'dead':f.hunt>0?'angry':f.look.face,f.look)});
   const mood=T-me.hurtAt<.8?'wow':T-me.killAt<1.5?'smile':C.look.face;portrait($('face'),C.look,mood);
   boxes(crates.filter(c=>c.t<=0),(o,c)=>o.position.set(c.x,0,c.y));
   tracers(shots,(o,b)=>{o.position.set(b.x,27+(b.z||0),b.y);o.rotation.y=-Math.atan2(b.vy,b.vx);o.visible=Math.hypot(b.x-me.x,b.y-me.y)>25});
@@ -1712,7 +1718,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   for(const p of puffs)p.t-=dt;puffs=puffs.filter(p=>p.t>0);
   booms(puffs,(o,p)=>{o.position.set(p.x,10+(p.z||0),p.y);o.scale.setScalar(p.r*(1.1-p.t));o.material.opacity=Math.min(.9,p.t*1.4)});
   planes.forEach((p,i)=>{const a=t/(i?5200:-6500)+i*3,r=350+i*220,d=i?1:-1;p.position.set(me.x+r*Math.cos(a),230+i*70,me.y+r*Math.sin(a));p.rotation.y=-(a+d*1.5708)});
-  for(const p of props){const i=props.indexOf(p),f=foes.find(f=>f.v===i&&!f.dead);if(f){p.remote=true;park(p,f.x,f.y,f.a,true,p.k==='jet'?f.z:0)}else if(p.remote){p.remote=false;park(p,p.x,p.y,p.a,false)}}
+  for(const p of props){const i=props.indexOf(p),f=(explore?mates:foes).find(f=>f.v===i&&!f.dead);if(f){p.remote=true;park(p,f.x,f.y,f.a,true,p.k==='jet'?f.z:0)}else if(p.remote){p.remote=false;park(p,p.x,p.y,p.a,false)}}
   stream();sky.position.copy(cam.position);blades(me.x,me.y);ring.visible=mode==='pvp';
   const z=zone();ring.scale.set(z,1,z);ren.render(sc,cam)}
  requestAnimationFrame(loop)}
