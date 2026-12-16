@@ -2039,13 +2039,13 @@ function cyBossPos(b){const S=CYS[b.k],H=cyHome(b),e=b.em;if(b.st==='fight'||b.s
 function cyPlayers(){const L=[{i:cyMyIdx,x:me.x,y:me.y,z:me.z,ok:me.hp>0&&!(me.inv>T)&&!cyPick&&!me.ride}];for(const f of mates)L.push({i:f.i,x:f.x,y:f.y,z:f.z,ok:!f.dn&&!f.iv});return L}
 function cyMaxStage(){let lv=cyLv;for(const f of mates)lv=Math.max(lv,f.lv||1);return 1+Math.floor((lv-1)/2)}
 function cySpawn(s0,at){const P=cyPlayers(),p=at||P[R()*P.length|0],mS=cyMaxStage(),s=s0||Math.max(1,mS-(R()<.65?0:1+(R()*2|0)));
- for(let n=0;n<30;n++){const a=R()*6.283,d=at?40+R()*60:380+R()*260,q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};
+ for(let n=0;n<30;n++){const a=R()*6.283,d=at?40+R()*60:300+R()*250,q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};
   if(Math.abs(q.x-800)>WH-150||Math.abs(q.y-800)>WH-150||wfHit(q,14)||inHouse(q)||obs.some(o=>o.r&&dist(o,q)<o.r+14))continue;if(!at&&n<20&&!onRoad(q,12))continue;
   const hp=cyHpMax(s);cyM.push({id:cyNid++,s,x:q.x,y:q.y,z:CYT[cyTier(s)].fly||0,a:a+Math.PI,hp,max:hp,cd:1+R(),n:0,tg:-1,w:R()*6,stun:0,wd:R()*6.283,hit:0,fa:0,dash:0});return}}
 function cyMonAI(m,dt){const t=CYT[cyTier(m.s)],P=cyPlayers();m.w+=dt;m.hit=Math.max(0,m.hit-dt);m.dash-=dt;if(m.stun>0){m.stun-=dt;return}
  let tg=null,bd=1e9;for(const p of P){if(!p.ok)continue;const d=dist(m,p);if(d<bd){bd=d;tg=p}}
  const vis=tg&&!wallHit(m,tg);
- if(tg&&((bd<430&&(vis||bd<200))||(m.hit>0&&bd<900))){m.tg=tg.i;const to=Math.atan2(tg.y-m.y,tg.x-m.x),wp=nav(m,tg),wa=Math.atan2(wp.y-m.y,wp.x-m.x);m.a=vis?to:wa;
+ m.idle=(m.idle||0)+dt;if(tg&&((bd<430&&(vis||bd<200))||bd<700||(m.hit>0&&bd<900))){m.tg=tg.i;m.idle=0;const to=Math.atan2(tg.y-m.y,tg.x-m.x),wp=nav(m,tg),wa=Math.atan2(wp.y-m.y,wp.x-m.x);m.a=vis?to:wa;
   let mv=wp!==tg?wa:to,sp=t.sp,go=true;if(t.rg&&vis){if(bd<170)mv=to+Math.PI;else if(bd<270){mv=to+1.57*Math.sign(Math.sin(m.w*.8));sp*=.6}}if(!t.rg&&bd<22)go=false;
   if(go){m.x+=Math.cos(mv)*sp*dt;m.y+=Math.sin(mv)*sp*dt}
   if(cyTier(m.s)===6&&vis&&bd>90&&bd<300&&m.dash<=0){m.dash=4;m.x+=Math.cos(to)*(bd-40)*.7;m.y+=Math.sin(to)*(bd-40)*.7}
@@ -2098,8 +2098,8 @@ function cyNet(){if(!cyCo||!room)return;const ps=room.peers(),myId=ps.find(p=>p.
 
 // ----- 매 순간 -----
 function cyStep(dt){if(cyCo)cyNet();const slow=T<cyHyperT?.1:(T<cySlowT||mates.some(f=>f.sl))?.25:1,sdt=dt*slow;cyDoomStep(dt);cyTrStep();
- if(cyHost){cySpawnT-=dt;if(cySpawnT<=0&&cyM.length<8+3*mates.length){cySpawnT=1.4;cySpawn()}for(const m of cyM)cyMonAI(m,sdt);
-  const P=cyPlayers();for(let i=cyM.length-1;i>=0;i--)if(!P.some(p=>dist(p,cyM[i])<1400))cyM.splice(i,1);for(const b of cyB)cyBossAI(b,sdt)}
+ if(cyHost){cySpawnT-=dt;const cap=12+3*mates.length;if(cySpawnT<=0&&cyM.length<cap){cySpawnT=cyM.length<5?.35:.9;cySpawn()}for(const m of cyM)cyMonAI(m,sdt);
+  const P=cyPlayers();for(let i=cyM.length-1;i>=0;i--){const m=cyM[i],d=Math.min(...P.map(p=>dist(p,m)));if(d>1100||(m.idle>18&&d>450))cyM.splice(i,1)}for(const b of cyB)cyBossAI(b,sdt)}
  else{const k=Math.min(1,dt*10);for(const m of cyRM){m.x+=(m.gx-m.x)*k;m.y+=(m.gy-m.y)*k;m.z+=(m.gz-m.z)*k}for(const b of cyRB){b.x+=(b.gx-b.x)*k;b.y+=(b.gy-b.y)*k;b.z+=(b.gz-b.z)*k}}
  cyKlProc(cyHost?cyKl:cyRKl);cyLocal(dt,sdt);
  if(cyHas('regen')&&me.hp>0)me.hp=Math.min(500,me.hp+4*dt);
