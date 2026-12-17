@@ -65,7 +65,7 @@ function makeRoom(){const ps=new Map(),cbs=[];let ws,myId=null,mine={},min=7,ok=
   onPeers(f){cbs.push(f)}}}
 room=makeRoom();room.onPeers(lobby);room.onPeers(()=>onlineChip());
 function menu(h){$('menu').classList.remove('home');mode=mode==='wait'?'wait':null;$('menu').hidden=false;$('face').hidden=true;fire=false;move=aim=null;$('x').hidden=$('fire').hidden=$('badge').hidden=$('door').hidden=$('up').hidden=$('dn').hidden=true;doorTx='';stairTx='';$('act').hidden=true;ACT=null;arcClose();$('food').hidden=true;mathClose();tkdClose();$('quest').hidden=true;document.exitPointerLock?.();$('bar').hidden=true;$('hud').textContent='';$('menu').innerHTML=h}
-function home(){mode=null;$('boss').hidden=$('base').hidden=true;room?.presence({st:null,go:null,g:null,dmg:null,fx:null,chat:null,cg:null,cgo:null,mo:null,bo:null,kl:null,ht:null,em:null});chatReset();cyUI(false);cyber=false;cyCo=null;
+function home(){{const o=document.getElementById('bubOv');if(o)o.hidden=true}mode=null;$('boss').hidden=$('base').hidden=true;room?.presence({st:null,go:null,g:null,dmg:null,fx:null,chat:null,cg:null,cgo:null,mo:null,bo:null,kl:null,ht:null,em:null});chatReset();cyUI(false);cyber=false;cyCo=null;
  menu(`<div class="top"><div class="tag">LAST ZONE</div><h1>라스트 존</h1><div class="sub">좁혀 오는 구역, 최후의 1인이 되어라</div>
   <div class="chips"><span class="chip">💰 ${C.money.toLocaleString()}원</span><span class="chip" id="online"><i></i>접속 중 …</span></div></div>
   <div class="bot"><button class="go" onclick="pick()">▶ 게임 시작</button>
@@ -185,7 +185,7 @@ function hurt(f,d){if(f===me&&cyber&&(cyPick||me.downT))return;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // 탐험 모드: 같은 시대(현대/중세)로 탐험 중인 사람끼리 서로 보여요
 function mateSync(){const ps=room?room.peers():[],old=mates;
- mates=ps.filter(p=>!p.sameTab&&p.presence.st==='explore'&&p.presence.ex===era&&p.presence.x!=null).map(p=>{const q=p.presence,o=old.find(f=>f.id===p.peer);return{id:p.peer,x:o?o.x+(q.x-o.x)*.3:+q.x,y:o?o.y+(q.y-o.y)*.3:+q.y,a:+q.a||0,z:o?o.z+((+q.z||0)-o.z)*.3:+q.z||0,v:q.v??-1,look:fixLook(q.look),name:cleanName(q.name)||'탐험가'}});
+ mates=ps.filter(p=>!p.sameTab&&p.presence.st==='explore'&&p.presence.ex===era&&p.presence.x!=null).map(p=>{const q=p.presence,o=old.find(f=>f.id===p.peer);return{id:p.peer,x:o?o.x+(q.x-o.x)*.3:+q.x,y:o?o.y+(q.y-o.y)*.3:+q.y,a:+q.a||0,z:o?o.z+((+q.z||0)-o.z)*.3:+q.z||0,v:q.v??-1,look:fixLook(q.look),name:cleanName(q.name)||'탐험가',bubd:!!q.bubd}});
  for(const f of mates)if(!old.some(o=>o.id===f.id)){me.msg=`👋 ${f.name}님이 같이 탐험해요`;me.msgT=T;tone(660,.12,.15);tone(880,.12,.2,.1)}
  chatRecv(ps);
  for(const o of old)if(!mates.some(f=>f.id===o.id)){me.msg=`👋 ${o.name}님이 탐험을 끝냈어요`;me.msgT=T}
@@ -235,7 +235,7 @@ function step(dt){
  const l=Math.max(1,Math.hypot(dx,dy)),F=-dy/l*150*me.spd*sp*dt*(cyber?cySpd():1),S=dx/l*150*me.spd*sp*dt*(cyber?cySpd():1),Cs=Math.cos(me.a),N=Math.sin(me.a);
  me.x+=Cs*F-N*S;me.y+=N*F+Cs*S;if(!jet&&!me.ride&&!(v?.my&&me.z>40))solid(me);
  if(v){park(v,me.x,me.y,me.a,true,v.my?me.z-12:jet?me.z:0);if(jet&&!v.my&&me.fuel<=0)ride()}
- parkStep(dt);wpStep(dt);aqStep(dt);myvStep(dt);hotelStep(dt);eifStep(dt);fallStep(dt);if(C.ls&&!me.guns.includes('ls')){me.guns.push('ls');me.mag.ls=999}
+ parkStep(dt);wpStep(dt);aqStep(dt);myvStep(dt);hotelStep(dt);eifStep(dt);fallStep(dt);bubStep(dt);if(C.ls&&!me.guns.includes('ls')){me.guns.push('ls');me.mag.ls=999}
  const size=me.gun?GUNS[me.gun][7]||50:0,mg=me.gun?(me.mag[me.gun]??=size):0;
  if(me.rl>0){me.rl-=dt;if(me.rl<=0){const n=Math.min(size-me.mag[me.rk],me.res);if(me.rk===me.gun){me.mag[me.gun]+=n;me.res-=n}}}
  else if(me.res>0&&mg<size&&(keys.r||(!mg&&me.out))){me.rl=1.8;me.rk=me.gun;hiss(.2,.05,3000,.1);hiss(.25,.08,1500,.9);hiss(.3,.05,4000,1.5)}
@@ -246,7 +246,7 @@ function step(dt){
  me.cd-=dt;if((fire||keys.f)&&me.out&&!me.veh&&me.cd<=0&&me.rl<=0&&me.mag[me.gun]>0){if(!GUNS[me.gun][9]&&!(cyber&&T<cyOverT))me.mag[me.gun]--;me.cd=GUNS[me.gun][2]*(cyber?cyRate():1);shoot(me,me.gun,true);send({k:'b',w:me.gun==='c'?'r':me.gun,x:me.x|0,y:me.y|0,z:me.z|0,a:+me.a.toFixed(2)})}
  if(!me.veh)for(const L of loot)if(!L.taken&&Math.abs((L.z||0)-me.z)<20&&dist(L,me)<22)takeLoot(L);
  for(const c of crates){c.t-=dt;if(c.t<=0&&dist(c,me)<30){c.t=25;me.mat+=10;me.res+=50;me.steak=(me.steak||0)+1;me.msg='🥩 스테이크 획득!';me.msgT=T;tone(660,.15,.12);tone(990,.15,.18,.09);bar()}}
- if(mode==='ai'&&!MOONON)for(const f of foes){if(f.dead)continue;if(era==='mid'&&f.gun&&!MIDW.includes(f.gun))f.gun=MIDW[1+(R()*5|0)];
+ if(mode==='ai'&&!MOONON)for(const f of foes){if(f.dead)continue;if(f.bub>T){f.mv=0;continue}if(era==='mid'&&f.gun&&!MIDW.includes(f.gun))f.gun=MIDW[1+(R()*5|0)];
   const tg=war?warTarget(f):me,best=dist(f,tg),found=best<450&&see(f,tg),to=Math.atan2(tg.y-f.y,tg.x-f.x);f.hunt=found?3:(f.hunt||0)-dt;if(war&&best>800){const a=Math.atan2(f.y-tg.y,f.x-tg.x)+(R()-.5);f.x=tg.x+520*Math.cos(a);f.y=tg.y+520*Math.sin(a)}if(!war&&best>1200){const a=R()*6.283;f.x=me.x+600*Math.cos(a);f.y=me.y+600*Math.sin(a)}
   const out=dist(f,{x:800,y:800})>zone()-50;f.w+=dt;
   let L=null;if(!f.gun){let bd=1e9;for(const q of loot)if(!q.taken&&!q.z){const d=dist(f,q);if(d<bd){bd=d;L=q}}if(L&&bd<22){L.taken=true;f.gun=L.k==='c'?'r':L.k;L=null}}
@@ -260,7 +260,7 @@ function step(dt){
   if(obs.some(o=>dist(o,s)<o.r&&zok(o,s.z))||wfHitZ(s,s.z)||WALLS.some(w=>(w[5]==null||s.z>=w[5])&&(w[7]==null||s.z<=w[7])&&cross(ox,oy,s.x,s.y,w[0],w[1],w[2],w[3]))){s.t=0;break}
   if(s.mine&&inf&&bossHit(s)){hurtBoss(s.d);s.t=0;break}
   if(s.mine&&!cyber&&MOONON&&moonShotHit(s)){s.t=0;break}if(s.mine&&cyber&&cyShotHit(s)){s.t=0;break}
-  for(const f of war?[me,...foes,...allies]:[me,...foes])if(f!==s.from&&!f.dead&&Math.abs((f.z||0)-s.z)<28&&dist(f,s)<18){
+  for(const f of war?[me,...foes,...allies]:[me,...foes])if(f!==s.from&&!f.dead&&Math.abs((f.z||0)-s.z)<28&&dist(f,s)<18){if(s.k==='bb'&&f!==me&&!f.ally){if(s.mine)bubTrap(f);s.t=0;break}
    if(war){const tf=f===me||f.ally?'a':'e';if(tf===s.team)continue;if(tf==='e')hurt(f,s.d);else if(f===me)hurt(me,s.d*.6);else{f.hp-=s.d*.6;if(f.hp<=0&&!f.dead){f.dead=true;me.msg=`아군 ${f.name} 전사…`;me.msgT=T}}s.t=0;break}
    if(s.mine||(mode==='ai'&&f===me))hurt(f,s.mine?s.d:s.d*.6);s.t=0;break}}}
  shots=shots.filter(s=>s.t>0);
@@ -585,7 +585,7 @@ function moonWarStep(dt){if(!MOONE.length)mWarInit();
   if(e.stun>T||cyber&&T<cySlowT){mx*=.2;my*=.2}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}e.x+=mx*80*dt;e.y+=my*80*dt;e.mv=Math.hypot(mx,my)*80*dt;mPush(e,10)}
  for(const b of MBOLT){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(MOBS.some(o=>Math.hypot(o.x-b.x,o.y-b.y)<o.r)){b.t=0;continue}if(me.hp>0&&!(me.inv>T)&&Math.hypot(b.x-me.x,b.y-me.y)<12&&Math.abs(b.z-(me.z+18))<26){b.t=0;hurt(me,b.dm)}}
  for(let i=MBOLT.length;i--;)if(MBOLT[i].t<=0)MBOLT.splice(i,1)}
-function moonCivStep(dt){for(const p of CPIG){p.mv=0;const dm=Math.hypot(me.x-p.x,me.y-p.y);if(p.talk>T){p.a=turn(p.a,Math.atan2(me.y-p.y,me.x-p.x),dt*6);continue}if(p.wait>0){p.wait-=dt;if(dm<60)p.a=turn(p.a,Math.atan2(me.y-p.y,me.x-p.x),dt*3);continue}
+function moonCivStep(dt){for(const p of CPIG){p.mv=0;if(p.bub>T)continue;const dm=Math.hypot(me.x-p.x,me.y-p.y);if(p.talk>T){p.a=turn(p.a,Math.atan2(me.y-p.y,me.x-p.x),dt*6);continue}if(p.wait>0){p.wait-=dt;if(dm<60)p.a=turn(p.a,Math.atan2(me.y-p.y,me.x-p.x),dt*3);continue}
   const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d<6){const q=mFree(190,720);p.tx=q.x;p.ty=q.y;p.wait=1+R()*4;continue}if(dm<24)continue;p.a=turn(p.a,Math.atan2(dy,dx),dt*4);const s=28*dt;p.x+=Math.cos(p.a)*s;p.y+=Math.sin(p.a)*s;p.mv=s;mPush(p,8)}}
 function pigTalk(i){const p=CPIG[i];if(!(p.talk>T))qAdd('pig');p.talk=T+4;me.msg=`🐷 ${p.n}: ${PIGL[R()*PIGL.length|0]}`;me.msgT=T;tone(220,.12,.12,0,'sawtooth');tone(180,.12,.14,.13,'sawtooth')}
 // 우주선 타기: 날아오르기 → 우주 → 내려앉기
@@ -1036,6 +1036,32 @@ function lsModel(bare){const u=new V.Group(),I=new V.Group();u.add(I);I.rotation
 .gcR{font:900 18px system-ui;letter-spacing:3px;color:#ffe066;text-shadow:0 0 12px #ffb300}.gcS{font-size:96px;filter:drop-shadow(0 0 14px #7fd8ff);display:block;margin:6px auto;animation:gcSp 2s ease-in-out infinite}@keyframes gcSp{50%{transform:translateY(-8px) rotate(8deg)}}
 .gcB h2{margin:4px 0;color:#9fe6ff;font-size:28px}.gcB button{margin-top:6px;background:#7fd8ff;color:#06203a;font-weight:900}`;document.head.append(st);
  const d=document.createElement('div');d.innerHTML='<div id="gacha" hidden onpointerdown="event.stopPropagation()"></div>';document.body.append(d.firstChild)}
+
+// ===== 🫧 비눗방울에 사람 가두기 =====
+const BUBT=4.5,bubMate={},bubSeen={};let bubSeq=0,bubLive=new Set(),bubTapJ=0;
+const bigBub=pool(()=>{const g=new V.Group(),m=new V.MeshBasicMaterial({color:'#cfefff',transparent:true,opacity:.28,depthWrite:false,side:V.DoubleSide});g.add(new V.Mesh(ball(1,24),m));const rim=new V.Mesh(new V.TorusGeometry(1,.025,6,40),new V.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false}));g.add(rim);const hl=new V.Mesh(ball(.13,8),new V.MeshBasicMaterial({color:'#fff'}));hl.position.set(-.45,.5,.45);g.add(hl);g.m=m;g.rim=rim;return g});
+function bubTrap(f){if(!f)return;const was=f.bub>T;f.bub=T+BUBT;if(!was){tone(880,.08,.12);tone(1320,.06,.2,.08);hiss(.12,.4,3000);if(f.name||f.kind)me.msg=`🫧 ${f.name?f.name+'님을':'시민을'} 비눗방울에 가뒀어요!`;else me.msg='🫧 비눗방울에 가뒀어요!';me.msgT=T}}
+function bubMyId(){return room?.peers?.().find(p=>p.sameTab)?.peer}
+function bubStep(dt){
+ // 1) 아직 날아가는 내 비눗방울이 시민 · 같이 탐험하는 친구 · 달 돼지에 닿으면 가둬요
+ for(const s of shots){if(s.k!=='bb'||!s.mine||s.t<=0)continue;
+  if(explore){for(const c of cits)if(!(c.bub>T)&&Math.hypot(c.x-s.x,c.y-s.y)<16&&s.z<40){bubTrap(c);s.t=0;break}
+   if(s.t>0)for(const f of mates)if(Math.hypot(f.x-s.x,f.y-s.y)<18&&Math.abs((f.z||0)-s.z)<30){if(!(bubMate[f.id]>T)){bubMate[f.id]=T+BUBT;room?.presence({bub:{id:f.id,n:++bubSeq}}).catch(()=>{});tone(880,.08,.12);tone(1320,.06,.2,.08);me.msg=`🫧 ${f.name}님을 비눗방울에 가뒀어요!`;me.msgT=T}s.t=0;break}}
+  if(s.t>0&&MOONON)for(const p of CPIG)if(!(p.bub>T)&&Math.hypot(p.x-s.x,p.y-s.y)<18){bubTrap(p);s.t=0;break}}
+ // 2) 친구가 나를 가뒀는지 확인
+ if(room&&explore){const my=bubMyId();if(my)for(const p of room.peers()){if(p.sameTab)continue;const b=p.presence?.bub;if(b&&b.id===my&&bubSeen[p.peer]!==b.n){const first=bubSeen[p.peer]===undefined;bubSeen[p.peer]=b.n;if(!first||T>3){me.bubT=T+BUBT;me.bubP={x:me.x,y:me.y};const nm=cleanName(p.presence.name)||'친구';banner(`🫧 ${nm}님이 나를 비눗방울에 가뒀어요! Space를 마구 눌러 탈출!`,'#7fc8ff');tone(660,.1,.2);room.presence({bubd:1}).catch(()=>{})}}}}
+ // 3) 내가 갇혀 있으면 움직이지도 쏘지도 못해요 (Space 연타로 빨리 탈출)
+ const ov=$('bubOv');
+ if(me.bubT>T){if(me.veh)me.veh=null;me.x=me.bubP.x;me.y=me.bubP.y;me.cd=Math.max(me.cd,.2);if(keys.j&&!bubTapJ){me.bubT-=.35;tone(700+R()*300,.04,.05)}bubTapJ=keys.j?1:0;ov.hidden=false;ov.querySelector('b').textContent=Math.ceil(me.bubT-T)}
+ else if(me.bubT){me.bubT=0;ov.hidden=true;puffs.push({x:me.x,y:me.y,t:.4,r:30,z:(me.z||0)+18});tone(1200,.1,.06);hiss(.2,.15,5000);banner('🫧 펑! 비눗방울에서 탈출했어요','#7fc8ff');room?.presence({bubd:0}).catch(()=>{})}else if(!ov.hidden)ov.hidden=true;
+ // 4) 갇힌 사람마다 커다란 비눗방울을 그려요 (시간이 다 되면 펑!)
+ const L=[];const add2=(o,id,big)=>L.push({id,x:o.x,y:o.y,z:o.z||0,big});
+ if(mode==='ai'||war)for(const f of foes)if(!f.dead&&f.bub>T)add2(f,f,f.big);
+ if(explore){for(const c of cits)if(c.bub>T)add2(c,c);for(const f of mates)if(bubMate[f.id]>T||f.bubd)add2(f,'m'+f.id)}
+ if(MOONON)for(const p of CPIG)if(p.bub>T)add2(p,p,1);
+ const now=new Set(L.map(q=>q.id));for(const id of bubLive)if(!now.has(id)){const o=typeof id==='object'?id:mates.find(f=>'m'+f.id===id);if(o){puffs.push({x:o.x,y:o.y,t:.35,r:28,z:(o.z||0)+20});if(Math.hypot(o.x-me.x,o.y-me.y)<500){tone(1200,.08,.06);hiss(.15,.12,5000)}}}bubLive=now;
+ bigBub(L,(g,q)=>{const r=(q.big?32:24)*(1+Math.sin(T*5+q.x)*.05);g.position.set(q.x,q.z+22+Math.sin(T*2.2+q.y)*2,q.y);g.scale.set(r,r*(1+Math.sin(T*6)*.04),r);g.m.color.setHSL((T*.15+q.x*.003)%1,.7,.85);g.rim.rotation.set(Math.PI/2+Math.sin(T)*.3,T*.7,0)})}
+{const d=document.createElement('div');d.innerHTML='<div id="bubOv" hidden style="position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,transparent 45%,#bfe9ff66 70%,#ffffffaa 100%);display:flex;align-items:flex-end;justify-content:center"><div style="margin-bottom:22vh;padding:10px 18px;border-radius:14px;background:#0a3a5acc;color:#fff;font:800 20px system-ui;text-align:center">🫧 비눗방울에 갇혔어요! <b>4</b>초<br><small style="font-weight:600">Space(점프)를 마구 누르면 빨리 나와요</small></div></div>';document.body.append(d.firstChild)}
 
 // ===== 넓어진 바깥 땅 (모든 모드): 넓이 10배 · 아파트 단지·주택가·숲 =====
 // 네온 시티 보스 구조물: 동·서·남·북 끝
@@ -2338,7 +2364,7 @@ function exploreStart(){const md=era==='mid',CL=md?['#7a5a3a','#5d6b3a','#8a3b3b
   if(!md&&r===RD.ro+22)ncars.push({r,dir,th:off+3.1416/n,v:55,vm:55,x:0,y:0,a:0,bus:1,col:'#2f8a55',md,sp:0,wait:0})}
  if(!md)for(const S of AIR.stops)for(const k of[-6,6]){const L=AIR.lp(S,2.5,k);cits.push({kind:'wait',x:L.x,y:L.y,a:S.a,mv:0,look:{...randomLook(),hat:R()<.4?'cap':'none',item:'none',cloth:CL[R()*CL.length|0]},pants:PN[R()*PN.length|0]})}
  exploreStep(0);setTimeout(()=>banner('🧭 탐험 모드 · 마음껏 돌아다녀 보세요','#8fe0b0'),300)}
-function exploreStep(dt){for(const f of cits){if(f.kind==='wait'){f.mv=0;if(Math.hypot(f.x-me.x,f.y-me.y)<60)f.a=Math.atan2(me.y-f.y,me.x-f.x);continue}if(f.stop>0){f.stop-=dt;f.mv=0}else{f.go-=dt;if(f.go<=0){f.go=6+R()*10;f.stop=1.5+R()*3;if(R()<.3)f.dir*=-1}
+function exploreStep(dt){for(const f of cits){if(f.bub>T){f.mv=0;continue}if(f.kind==='wait'){f.mv=0;if(Math.hypot(f.x-me.x,f.y-me.y)<60)f.a=Math.atan2(me.y-f.y,me.x-f.x);continue}if(f.stop>0){f.stop-=dt;f.mv=0}else{f.go-=dt;if(f.go<=0){f.go=6+R()*10;f.stop=1.5+R()*3;if(R()<.3)f.dir*=-1}
   const nearMe=Math.hypot(f.x+Math.cos(f.a)*12-me.x,f.y+Math.sin(f.a)*12-me.y)<26;f.mv=nearMe?0:f.v*dt;
   if(f.kind==='ring')f.th+=f.dir*f.mv/f.r;else{f.t+=f.dir*f.mv/f.L;if(f.t>.93||f.t<.07){f.dir*=-1;f.t=Math.max(.07,Math.min(.93,f.t))}}}
   if(f.kind==='ring'){f.x=800+f.r*Math.cos(f.th);f.y=800+f.r*Math.sin(f.th);if(f.mv||dt===0)f.a=f.th+f.dir*Math.PI/2}
