@@ -328,7 +328,7 @@ for(const p of props)for(let n=0;n<40;n++){const bad=HOUSES.some(H=>Math.hypot(p
 function park(p,x,y,a,on,up=0){p.x=x;p.y=y;p.a=a;for(const o of p.cols){o.x=x+Math.cos(a)*o.d;o.y=y+Math.sin(a)*o.d;o.r=on?0:o.R}p.u.position.set(x,up,y);p.u.rotation.y=-a}
 function ride(){if(mode!=='ai'&&mode!=='pvp')return;if(me.ride)return;const v=me.veh;
  if(v){park(v,me.x,me.y,me.a,false);me.veh=null;me.z=me.vz=0;me.x-=Math.sin(me.a)*45;me.y+=Math.cos(me.a)*45;return}
- let p=null;for(const q of props)if((q.k==='tank'||q.k==='jet'||q.k==='car')&&!q.off&&!q.remote&&dist(me,q)<85&&(!p||dist(me,q)<dist(me,p)))p=q;if(!p)return;me.veh=p;me.x=p.x;me.y=p.y;me.a=p.a;me.fuel=p.liner?90:20;if(p.liner){me.msg='✈ 여객기 탑승! 하늘을 날아요 (90초)';me.msgT=T}if(p.k==='car'&&era!=='mid'){me.msg=`🏎 ${SCN[p.sc]} 탑승!`;me.msgT=T}if(p.k==='car'&&era==='mid'){tone(620,.2,.25,0,'sawtooth');tone(480,.18,.35,.22,'sawtooth')}else if(p.k==='car'){tone(120,.25,.25,0,'sawtooth');tone(180,.2,.4,.2,'sawtooth')}else tone(70,.3,.8,0,'sawtooth');if(p.my)myvBoard(p)}
+ let p=null;for(const q of props)if((q.k==='tank'||q.k==='jet'||q.k==='car')&&!q.off&&!q.remote&&dist(me,q)<85&&(!p||dist(me,q)<dist(me,p)))p=q;if(!p)return;if(akMe()&&(p.k==='car'||p.k==='jet')){me.msg='🚫 ak는 비행기와 자동차를 탈 수 없어요!';me.msgT=T;tone(220,.15,.15,0,'square');tone(160,.15,.2,.12,'square');return}me.veh=p;me.x=p.x;me.y=p.y;me.a=p.a;me.fuel=p.liner?90:20;if(p.liner){me.msg='✈ 여객기 탑승! 하늘을 날아요 (90초)';me.msgT=T}if(p.k==='car'&&era!=='mid'){me.msg=`🏎 ${SCN[p.sc]} 탑승!`;me.msgT=T}if(p.k==='car'&&era==='mid'){tone(620,.2,.25,0,'sawtooth');tone(480,.18,.35,.22,'sawtooth')}else if(p.k==='car'){tone(120,.25,.25,0,'sawtooth');tone(180,.2,.4,.2,'sawtooth')}else tone(70,.3,.8,0,'sawtooth');if(p.my)myvBoard(p)}
 function cannon(jet){let d=jet?160:115;if(!jet)while(d<380){const q={x:me.x+Math.cos(me.a)*d,y:me.y+Math.sin(me.a)*d};if(foes.some(f=>!f.dead&&dist(f,q)<30)||obs.some(o=>dist(o,q)<o.r))break;d+=10}
  const e={k:'gr',x:me.x+Math.cos(me.a)*d|0,y:me.y+Math.sin(me.a)*d|0};bombs.push({...e,t:jet?.6:.15,mine:true,z:jet?0:me.z});send({...e});hiss(.5,.4,600)}
 function solid(f){wfSolid(f);for(const o of obs){if(!zok(o,f.z))continue;const d=dist(f,o),m=o.r+12;if(o.r&&d<m&&d){f.x=o.x+(f.x-o.x)/d*m;f.y=o.y+(f.y-o.y)/d*m}}
@@ -3710,13 +3710,13 @@ function rgNpcStep(dt){if(!me)return;const now=rgNow(),fest=RG.fest>now,inV=inVo
  // 용암 마을 사람들 (방염복)
  const dv=Math.hypot(me.x-VOL.vx,me.y-VOL.vy);if(dv<3000){if(!RG.vil.length)for(let i=0;i<7;i++){const a=i/7*6.283;RG.vil.push({u:rgNpcMk(true),x:VOL.vx+Math.cos(a)*180,y:VOL.vy+Math.sin(a)*140,a:0,tx:0,ty:0,wait:R()*3,b:null,volc:1,home:{x:VOL.vx,y:VOL.vy}})}
   for(const n of RG.vil){n.u.visible=true;rgWalk(n,dt,fest,Math.hypot(n.x-me.x,n.y-me.y))}}else for(const n of RG.vil)n.u.visible=false}
-function rgWalk(n,dt,fest,d){if(d<70&&mode&&!me.veh){if(!n.b||T-n.b.t>9){n.b={m:rgLine(n),t:T};tone(700+R()*200,.04,.05)}n.a=Math.atan2(me.y-n.y,me.x-n.x);humWalk(n.u,n.x,n.y);n.u.position.set(n.x,0,n.y)}
+function rgWalk(n,dt,fest,d){if(akMe()&&mode&&!me.veh&&me.hp>0&&(d<300||(n.atk&&d<650))){n.atk=1;if(!n.b||T-n.b.t>4)n.b={m:['ak다! 혼내 주자!','ak는 저리 가!','우리 동네에서 나가!','ak 잡아라!'][R()*4|0],t:T};n.a=Math.atan2(me.y-n.y,me.x-n.x);if(d>20){const s=Math.min(d-18,70*dt),nx=n.x+Math.cos(n.a)*s,ny=n.y+Math.sin(n.a)*s;humWalk(n.u,nx,ny);n.x=nx;n.y=ny}else{humWalk(n.u,n.x,n.y);n.hitT=(n.hitT||0)-dt;if(n.hitT<=0){n.hitT=.9;hurt(me,6);akHit()}}n.u.position.set(n.x,0,n.y);n.u.rotation.y=-n.a;bubble(n.u,n.b);return}n.atk=0;if(d<70&&mode&&!me.veh){if(!n.b||T-n.b.t>9){n.b={m:rgLine(n),t:T};tone(700+R()*200,.04,.05)}n.a=Math.atan2(me.y-n.y,me.x-n.x);humWalk(n.u,n.x,n.y);n.u.position.set(n.x,0,n.y)}
  else if(fest){n.a+=dt*3;humAnim(n.u,0,{});n.u.position.set(n.x,Math.abs(Math.sin(T*6+n.x))*6,n.y)}
  else{const dx=n.tx-n.x,dy=n.ty-n.y,L=Math.hypot(dx,dy);if(n.wait>0||L<5){n.wait-=dt;if(n.wait<=0&&L<5){const H=n.home||n;for(let k=0;k<6;k++){const a=R()*6.283,r=60+R()*200,q={x:(n.home?H.x:n.x)+Math.cos(a)*r,y:(n.home?H.y:n.y)+Math.sin(a)*r};if(!wfHit(q,18)&&!(typeof volLava==='function'&&volLava(q))){n.tx=q.x;n.ty=q.y;break}}n.wait=R()<.4?2+R()*4:0}humWalk(n.u,n.x,n.y)}
   else{const sp=24*dt,nx=n.x+dx/L*sp,ny=n.y+dy/L*sp;n.a=Math.atan2(dy,dx);humWalk(n.u,nx,ny);n.x=nx;n.y=ny}n.u.position.set(n.x,0,n.y)}
  n.u.rotation.y=-n.a;bubble(n.u,n.b)}
 // ---------- 매 프레임 ----------
-function rgStep(dt){if(!mode||!me)return;if(!RG){if(!WF)return;rgBuild()}if(C.k2&&!me.guns.includes('k'))rgK2Give();rgGhostFx();const now=rgNow(),tag=$('rgTag');
+function rgStep(dt){if(!mode||!me)return;if(!RG){if(!WF)return;rgBuild()}if(C.k2&&!me.guns.includes('k'))rgK2Give();rgGhostFx();akBroke();const now=rgNow(),tag=$('rgTag');
  // 지방 이름
  const nm=rgName(me);if(nm!==RG.rg&&T>(RG.nmT||0)){RG.rg=nm;RG.nmT=T+1.5;if(nm){banner(`📍 ${nm}`,nm===VOL.name?'#ff7043':nm===DOK.name?'#e1b3ff':'#ffffff');tone(523,.08,.1);tone(659,.08,.12,.1)}}
  if(tag){const s=Math.max(0,(RG.fire-now)/1000|0);tag.style.display=nm?'':'none';tag.innerHTML=`📍 ${nm}`+(nm===VOL.name?(rgSuit()?' · 🔥 방염복 착용':s?` · 🧪 방염 ${s/60|0}:${String(s%60).padStart(2,'0')}`:' · <b style="color:#ff8a65">🔥 너무 뜨거워요!</b>'):s?` · 🧪 ${s/60|0}:${String(s%60).padStart(2,'0')}`:'')+(RG.sale>now?' · 🛍 세일':'')}
@@ -3834,6 +3834,11 @@ const DOKV=[['뚝딱 마을',0,0],['방망이 마을',-1350,-150],['도깨비불
 const inDok=(p,m=0)=>Math.hypot(p.x-DOK.x,p.y-DOK.y)<DOK.r+m;
 function dokVil(p){if(!DOKS)return null;for(const v of DOKS.vils)if(Math.hypot(p.x-v.x,p.y-v.y)<420)return v;return null}
 function rgDef(){try{const w=C.wear||{};let n=0;for(let j=0;j<3;j++)if(w[j]==='ghost')n++;return n*.3}catch(e){return 0}}
+function akMe(){try{return String(cleanName(C.name)||'').toLowerCase()==='ak'}catch(e){return false}}
+var AKT=0;function akHit(){tone(150,.22,.08,0,'square');nz(.15,.06,'lowpass',500,1);if(T>AKT){AKT=T+2.5;me.msg='😡 시민들이 ak를 공격해요! 도망쳐요!';me.msgT=T}}
+function akBroke(){if(!akMe())return;const had=(C.money||0)+(C.bank||0);if(!had)return;C.money=0;if(C.bank)C.bank=0;save();try{bar()}catch(e){}if(T>(AKM||0)){AKM=T+4;banner(`💸 ak의 돈 ${had.toLocaleString()}원이 모두 사라졌어요!`,'#ff6b6b');tone(300,.15,.15,0,'sawtooth');tone(200,.15,.25,.12,'sawtooth')}}
+var AKM=0;function akAtk(f,dt){if(!akMe()||!mode||!me||me.hp<=0){f.atk=false;return false}const d=Math.hypot(f.x-me.x,f.y-me.y);if(!f.atk){if(d>320||(me.z||0)>30)return false;f.atk=true}else if(d>650){f.atk=false;return false}
+ f.a=Math.atan2(me.y-f.y,me.x-f.x);if(d>20){const s=Math.min(d-18,75*dt);f.x+=Math.cos(f.a)*s;f.y+=Math.sin(f.a)*s;f.mv=s}else{f.mv=0;f.hitT=(f.hitT||0)-dt;if(f.hitT<=0){f.hitT=.9;if(!me.veh&&(me.z||0)<30){hurt(me,6);akHit()}}}return true}
 function rgGhostOn(){try{const w=C.wear||{};return w[0]==='ghost'&&w[1]==='ghost'&&w[2]==='ghost'}catch(e){return false}}
 function rgGhostFx(){let d=$('ghV');const on=!!(mode&&rgGhostOn());if(!d){if(!on)return;d=document.createElement('div');d.id='ghV';d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(120,60,200,0) 55%,rgba(110,50,200,.38) 100%)';document.body.appendChild(d)}d.style.opacity=on?.75+Math.sin(T*2)*.15:0;if(on!==RG.ghWas){RG.ghWas=on;if(on){banner('👻 투명해졌어요! 나는 상대가 보이지만 상대는 내가 안 보여요','#c9a3ff');tone(880,.06,.3,0,'sine');tone(1320,.05,.4,.12,'sine')}}}
 function rgDefN(){return Math.round(rgDef()*100)}
@@ -5226,7 +5231,7 @@ function exploreStart(){const md=era==='mid',CL=md?['#7a5a3a','#5d6b3a','#8a3b3b
   if(!md&&r===RD.ro+22)ncars.push({r,dir,th:off+3.1416/n,v:55,vm:55,x:0,y:0,a:0,bus:1,col:'#2f8a55',md,sp:0,wait:0})}
  if(!md)for(const S of AIR.stops)for(const k of[-6,6]){const L=AIR.lp(S,2.5,k);cits.push({kind:'wait',x:L.x,y:L.y,a:S.a,mv:0,look:{...randomLook(),hat:R()<.4?'cap':'none',item:'none',cloth:CL[R()*CL.length|0]},pants:PN[R()*PN.length|0]})}
  exploreStep(0);setTimeout(()=>banner('🧭 탐험 모드 · 마음껏 돌아다녀 보세요','#8fe0b0'),300)}
-function exploreStep(dt){for(const f of cits){if(f.bub>T){f.mv=0;continue}if(f.kind==='wait'){f.mv=0;if(Math.hypot(f.x-me.x,f.y-me.y)<60)f.a=Math.atan2(me.y-f.y,me.x-f.x);continue}if(f.stop>0){f.stop-=dt;f.mv=0}else{f.go-=dt;if(f.go<=0){f.go=6+R()*10;f.stop=1.5+R()*3;if(R()<.3)f.dir*=-1}
+function exploreStep(dt){for(const f of cits){if(f.bub>T){f.mv=0;continue}if(akAtk(f,dt))continue;if(f.kind==='wait'){f.mv=0;if(Math.hypot(f.x-me.x,f.y-me.y)<60)f.a=Math.atan2(me.y-f.y,me.x-f.x);continue}if(f.stop>0){f.stop-=dt;f.mv=0}else{f.go-=dt;if(f.go<=0){f.go=6+R()*10;f.stop=1.5+R()*3;if(R()<.3)f.dir*=-1}
   const nearMe=Math.hypot(f.x+Math.cos(f.a)*12-me.x,f.y+Math.sin(f.a)*12-me.y)<26;f.mv=nearMe?0:f.v*dt;
   if(f.kind==='ring')f.th+=f.dir*f.mv/f.r;else{f.t+=f.dir*f.mv/f.L;if(f.t>.93||f.t<.07){f.dir*=-1;f.t=Math.max(.07,Math.min(.93,f.t))}}}
   if(f.kind==='ring'){f.x=800+f.r*Math.cos(f.th);f.y=800+f.r*Math.sin(f.th);if(f.mv||dt===0)f.a=f.th+f.dir*Math.PI/2}
