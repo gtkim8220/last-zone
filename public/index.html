@@ -131,6 +131,7 @@ function start(go,host,inf0){
  me={x:800+720*Math.cos(a),y:800+720*Math.sin(a),a:0,hp:500,armor:0,mat:40,guns:[],gun:null,out:false,gr:1,nk:0,steak:0,cd:0,mag:{},res:200,rl:0,wave:1,next:inf?20:30,kills:0,bossK:0,z:0,vz:0,veh:null};for(const p of props){p.remote=false;park(p,...p.home,false);if(p.off)for(const o of p.cols)o.r=0}clearChunks();for(const H of DOORS){setDoor(H,false,true);H.dr=0;H.pv.rotation.y=0}spawnLoot(go?[...go.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7):Date.now()|0,!go)
  foes=go||war||explore||cyber?[]:[...Array(7)].map((_,k)=>{const b=(k+1)/8*6.283;return{x:800+720*Math.cos(b),y:800+720*Math.sin(b),a:0,hp:100,cd:2,w:R()*6,name:botName()}});
  allies=[];if(war)warStart();cits=[];ncars=[];mates=[];chatReset();if(explore){exploreStart();me.guns.push('bb');me.mag.bb=GUNS.bb[7];if(!me.gun){me.gun='bb';me.out=true}room?.presence({chat:null}).catch(()=>{})}
+ if(!cyber&&!me.guns.includes('k')){me.guns.push('k');me.mag.k=GUNS.k[7];if(!me.gun){me.gun='k';me.out=true}setTimeout(()=>{if(mode&&me){me.msg='🎁 K2 소총을 무료로 받았어요!';me.msgT=T}},900)}
  crates=[...Array(30)].map((_,k)=>({x:100+(k*523)%1400,y:100+(k*877+k*k*31)%1400,t:0}));
  if(go)room.presence({st:'play',go:host?go:null,g:gid,x:me.x,y:me.y,a:0,look:C.look,name:C.name,v:-1,z:0,dead:false,dmg:{},fx:[]});
  $('menu').hidden=true;$('face').hidden=false;$('x').hidden=$('fire').hidden=false;equip();$('bar').hidden=false;bar();if(cyber)cyStart();else cyUI(false)}
@@ -3683,7 +3684,7 @@ function rgApplyWear(){try{const F=fpMats();F.k='';fpMats()}catch(e){}}
 function rgGovUI(msg){const p=$('rgP'),now=rgNow(),left=Math.max(0,((C.govT||0)+300000-now)/1000|0),amt=RG.gov2>now?2000:1000,ev=RG.evK&&RG.evEnd>now?RG.evTxt:'지금은 특별한 행사가 없어요';
  let h=rgHead('🏛 라스트존 정부 청사','linear-gradient(#0d2f6b,#1d4f9c)');
  h+=`<div style="background:#0003;border-radius:8px;padding:8px;margin:5px 0"><b>💰 생활 지원금</b><br><small>5분마다 받을 수 있어요${RG.gov2>now?' · 지금은 2배!':''}</small><br>${rgBtn(left?`${left/60|0}분 ${left%60}초 뒤에 받을 수 있어요`:`${amt.toLocaleString()}원 받기`,'rgGovPay()',!!left)}</div>`;
- h+=`<div style="background:#0003;border-radius:8px;padding:8px;margin:5px 0"><b>🎖 국방 보급소</b><br><small>K2 소총 · 30발 탄창 · 한 번 사면 계속 가져요</small><br>${C.k2?'✔ K2 소총 보유 중':rgBtn('K2 소총 사기 3,000원','rgK2Buy()',(C.money||0)<3000)}</div>`;
+ h+=`<div style="background:#0003;border-radius:8px;padding:8px;margin:5px 0"><b>🎖 국방 보급소</b><br><small>K2 소총 · 30발 탄창 · 한 번 사면 계속 가져요</small><br>${C.k2||me.guns.includes('k')?'✔ K2 소총 보유 중 (게임을 시작할 때 무료로 받아요)':rgBtn('K2 소총 사기 3,000원','rgK2Buy()',(C.money||0)<3000)}</div>`;
  h+=`<div style="background:#0003;border-radius:8px;padding:8px;margin:5px 0;text-align:left"><b>📢 오늘의 소식</b><br>${ev}<br><small>다음 행사까지 약 ${Math.max(0,(RG.evT-now)/60000|0)+1}분</small></div>`;
  h+=`<div style="background:#0003;border-radius:8px;padding:8px;margin:5px 0;text-align:left"><b>🌋 화산 지방 안전 안내</b><br><small>'${VOL.name}' 지방은 아주 뜨거워요. 편의점·마트·가판대의 방염 물약(5분, 500원)을 마시거나, 옷가게의 방염복(파츠당 2,500원, 상의·하의·신발 3파츠)을 모두 입고 가세요. 용암은 방염해도 뜨거워요! 자동차가 물이나 용암에 닿으면 터져요.</small></div>`;
  h+=`<div style="background:#0003;border-radius:8px;padding:8px;margin:5px 0;text-align:left"><b>🗺 지방 안내</b><br><small>${[...RGN.flat(),'옛 궁궐 고을','모래바람 사막','한강 물결 지방','자유의 섬','강 건너 오페라 마을','동쪽 끝 벌판',VOL.name].join(' · ')}<br>지방마다 🏪 라스트25 편의점과 👗 라스트 패션이 2곳씩 있어요. 🛒 라스트마트는 새싹 동네에 있어요.</small></div>`;
