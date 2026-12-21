@@ -10,24 +10,27 @@ const { WebSocketServer } = require("ws");
 
 const PORT = Number(process.env.PORT) || 8080;
 const PUBLIC = path.join(__dirname, "public");
+// Mixamo 군인 모델(soldier.glb)은 저장소·이미지에 넣지 않아요. 서버의 models 폴더에 두면 /models/ 로 내보내요.
+const MODELS = process.env.MODELS_DIR || path.join(__dirname, "models");
 const MAX_PLAYERS = Number(process.env.MAX_PLAYERS) || 30;
 // 인간 대전을 시작하는 인원 (원래 게임은 7명)
 const MIN_PLAYERS = Math.max(2, Math.min(12, Number(process.env.MIN_PLAYERS) || 7));
 const MAX_MSG = 16 * 1024; // 한 번에 보내는 상태 크기 한도
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".ico": "image/x-icon" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".ico": "image/x-icon", ".glb": "model/gltf-binary" };
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/healthz") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
   let file;
-  try { file = path.normalize(path.join(PUBLIC, decodeURIComponent(url.pathname))); } catch { res.writeHead(400); return res.end(); }
-  if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
+  const isModel = url.pathname.startsWith("/models/"), root = isModel ? MODELS : PUBLIC;
+  try { file = path.normalize(path.join(root, decodeURIComponent(isModel ? url.pathname.slice(7) : url.pathname))); } catch { res.writeHead(400); return res.end(); }
+  if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
   if (url.pathname.endsWith("/")) file = path.join(file, "index.html");
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("not found"); }
-    res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
-    res.end(buf);
+    res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache", "content-length": buf.length });
+    res.end(req.method === "HEAD" ? undefined : buf);
   });
 });
 

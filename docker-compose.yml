@@ -4,4 +4,6 @@ services:
     image: gtkim8220/last-zone:latest
     ports:
       - "8083:8080"
+    volumes:
+      - ./models:/app/models:ro   # Mixamo 군인 모델 soldier.glb 를 넣는 곳 (없어도 돼요)
     restart: unless-stopped
