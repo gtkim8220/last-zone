@@ -43,7 +43,7 @@ docker run -d --name last-zone -p 8083:8080 --restart unless-stopped gtkim8220/l
 
 ## 🎖 Mixamo 군인 모델 (라스트 존 2.0 에서 가져온 모듈)
 
-진짜 군인(군대 세트를 모두 입은 병사)은 서버에 `models/soldier.glb` 가 있으면 Mixamo 3D 모델과 서기·걷기·뛰기·조준·쓰러짐 애니메이션으로 나와요.
+시민을 뺀 모든 군인(적군·아군·같이 노는 사람·홈 화면·3인칭으로 본 내 캐릭터)은 서버에 `models/soldier.glb` 가 있으면 Mixamo 3D 모델과 서기·걷기·뛰기·조준·쓰러짐 애니메이션으로 나와요.
 Mixamo 파일은 단독 배포가 허용되지 않아 저장소와 도커 이미지에는 넣지 않았어요. 파일이 없거나 화질 '낮음' · 중세 시대면 원래 모양 군인이에요.
 
 - 모델 만드는 법은 [라스트 존 2.0](https://github.com/gtkim8220/last-zone-2.0) 의 "병사 모델 만들기"와 같아요.
