@@ -5273,6 +5273,26 @@ function fshStep(dt){const S=FSHS;if(!S||!me)return;if(S.owner&&S.owner.b)bubble
  const p=S.line.geometry.attributes.position,n=12;for(let i=0;i<n;i++){const k=i/(n-1),sag=S.st==='cast'?0:Math.sin(k*Math.PI)*(S.st==='reel'||S.st==='bite'?2:10);p.setXYZ(i,tip.x+(bx-tip.x)*k,tip.z+(bz-tip.z)*k-sag,tip.y+(by-tip.y)*k)}p.needsUpdate=true;S.line.visible=true}
 function fshReset(){if(FSHS)fshEnd(null)}
 
+// ===== 🎥 시점 바꾸기: 👀 눈 시점(1인칭) ↔ 🎥 등 뒤 시점(3인칭) · O 키 또는 오른쪽 버튼 =====
+var TPV={on:false,body:null,bt:null,lk:'',px:null,py:null};
+function tpvInit(){if(TPV.bt)return;TPV.on=!!C.tpv;const b=document.createElement('button');b.id='tpvBt';b.style.cssText='position:fixed;right:12px;top:300px;z-index:30;display:none;background:#000a;color:#fff;border:2px solid #fff6;border-radius:12px;padding:7px 11px;font-size:14px;font-weight:700;cursor:pointer';b.onclick=e=>{e.stopPropagation();tpvToggle()};document.body.appendChild(b);TPV.bt=b;
+ addEventListener('keydown',e=>{if(e.code==='KeyO'&&!e.repeat&&mode&&document.activeElement?.tagName!=='INPUT'&&document.activeElement?.tagName!=='TEXTAREA')tpvToggle()});tpvLabel()}
+function tpvLabel(){if(TPV.bt)TPV.bt.textContent=TPV.on?'👀 눈 시점으로 (O)':'🎥 등 뒤 시점으로 (O)'}
+function tpvToggle(){TPV.on=!TPV.on;C.tpv=TPV.on?1:0;try{save()}catch(e){}tpvLabel();if(me){me.msg=TPV.on?'🎥 등 뒤 시점: 내 캐릭터가 보여요':'👀 눈 시점: 내 눈으로 봐요';me.msgT=T}try{tone(TPV.on?660:520,.08,.12)}catch(e){}}
+function tpvActive(){return!!(TPV.on&&me&&(mode==='ai'||mode==='pvp')&&!me.veh)}
+function tpvBody(dt){const on=tpvActive();if(!on){if(TPV.body)TPV.body.visible=false;TPV.px=null;return}
+ const lk=JSON.stringify(C.look||{});if(!TPV.body||TPV.lk!==lk){if(TPV.body)sc.remove(TPV.body);const f={look:{...(C.look||{})}};TPV.body=soldier(f);TPV.body.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(TPV.body);TPV.lk=lk;TPV.look=f.look}
+ const o=TPV.body,m=TPV.px==null?0:Math.hypot(me.x-TPV.px,me.y-TPV.py);TPV.px=me.x;TPV.py=me.y;let gz=0;try{gz=groundAt(me,me.z)}catch(e){}
+ const ha=me.hp<=0?humDeath(o,(o.userData.fall=(o.userData.fall||0)+dt)):humAnim(o,m/Math.max(.008,dt),{air:(me.z||0)>gz+4,hp:me.hp});if(me.hp>0)o.userData.fall=0;
+ o.visible=true;o.position.set(me.x,(me.z||0)+ha.bob,me.y);o.rotation.set(0,-me.a,-(ha.lean||0));
+ const arm=!!(me.out&&me.gun);if(o.arm)o.arm.visible=arm;if(o.idle)o.idle.visible=!arm;if(o.rifle)o.rifle.visible=era!=='mid';if(o.blade)o.blade.visible=era==='mid';
+ try{humFace(o,TPV.look,ha,me.hp<=0?'dead':T-me.hurtAt<.8?'wow':T-me.killAt<1.5?'smile':(C.look||{}).face)}catch(e){}}
+function tpvCam(){tpvInit();TPV.bt.style.display=mode&&me&&!me.veh?'':'none';if(!tpvActive())return;
+ const a=me.a,p=me.p||0,ex=cam.position.x,ez=cam.position.y,ey=cam.position.z,cp=Math.cos(p),fx=Math.cos(a)*cp,fy=Math.sin(a)*cp,fz=Math.sin(p),rx=Math.cos(a+Math.PI/2),ry=Math.sin(a+Math.PI/2);
+ let d=78;{const qx=ex-fx*d,qy=ey-fy*d,mnx=Math.min(ex,qx),mxx=Math.max(ex,qx),mny=Math.min(ey,qy),mxy=Math.max(ey,qy);let tm=1;try{for(const w of WALLS){const[x1,y1,x2,y2]=w;if(Math.max(x1,x2)<mnx||Math.min(x1,x2)>mxx||Math.max(y1,y2)<mny||Math.min(y1,y2)>mxy)continue;if(w[5]!=null&&Math.abs((w[5]||0)-(me.z||0))>60)continue;const t=segT(ex,ey,qx,qy,x1,y1,x2,y2);if(t!=null&&t<tm)tm=t}}catch(e){}if(tm<1)d=Math.max(8,d*tm-8)}
+ let cx=ex-fx*d+rx*12,cy=ey-fy*d+ry*12,cz=ez-fz*d+12;let g=0;try{g=groundAt({x:cx,y:cy},cz)}catch(e){}cz=Math.max(cz,g+8);cam.position.set(cx,cz,cy)}
+function segT(ax,ay,bx,by,cx,cy,dx,dy){const rx=bx-ax,ry=by-ay,sx=dx-cx,sy=dy-cy,den=rx*sy-ry*sx;if(Math.abs(den)<1e-9)return null;const t=((cx-ax)*sy-(cy-ay)*sx)/den,u=((cx-ax)*ry-(cy-ay)*rx)/den;return t>=0&&t<=1&&u>=0&&u<=1?t:null}
+
 // 🎁 이름이 '999렙 시오' 또는 '귀여운수오'면 99999999999억 원 (계정마다 한 번)
 const BIGN=['999렙시오','귀여운수오'],BIGM=99999999999*1e8;
 function bigGift(){try{const n=String(C.name||'').replace(/\s+/g,'');if(!BIGN.includes(n)||C.bigG)return;C.bigG=1;SGNM=1;C.money=(C.money||0)+BIGM;SGNM=0;save();try{bar()}catch(e){}banner('🎁 특별한 이름! 99999999999억 원을 받았어요!','#ffd54a');if(me){me.msg='💰 99999999999억 원이 들어왔어요!';me.msgT=T}for(const[f,dl]of[[523,0],[659,.12],[784,.24],[1046,.36]])tone(f,.12,.2,dl)}catch(e){}}
@@ -6709,10 +6729,10 @@ function loopBody(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
   if(cv.width!==Math.floor(innerWidth*ren.getPixelRatio())||cv.height!==Math.floor(innerHeight*ren.getPixelRatio())){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight}
   const fov=me.out&&me.gun==='n'?38:72;cam.fov=fov;cam.updateProjectionMatrix();
   const step1=Math.min(8,Math.hypot(me.x-px,me.y-py));px=me.x;py=me.y;walk+=step1*.13;const bob=step1>.1?Math.sin(walk):0;
-  {const cb=me.veh?.k==='car'?55:me.veh?.my==='plane'?100:0;cam.position.set(me.x-Math.cos(me.a)*cb,31+Math.abs(bob)*1.3+me.z+(cb?(cb>60?26:14):0),me.y-Math.sin(me.a)*cb);try{if(ckOn())ckCam()}catch(e){}}cam.rotation.set(me.p||0,-me.a-1.5708,0,'YXZ');disCam();try{camFx(dt)}catch(e){}
+  {const cb=me.veh?.k==='car'?55:me.veh?.my==='plane'?100:0;cam.position.set(me.x-Math.cos(me.a)*cb,31+Math.abs(bob)*1.3+me.z+(cb?(cb>60?26:14):0),me.y-Math.sin(me.a)*cb);try{if(ckOn())ckCam()}catch(e){}}cam.rotation.set(me.p||0,-me.a-1.5708,0,'YXZ');try{tpvCam();tpvBody(dt)}catch(e){console.error(e)}disCam();try{camFx(dt)}catch(e){}
   const held=me.out?me.gun:'';if(held!==was){was=held;up=0}up=Math.min(1,up+dt*3.5);
   if(me.cd>prevCd)kick=1;prevCd=me.cd;kick=Math.max(0,kick-dt*9);
-  for(const k in guns){const u=guns[k];u.visible=me.out&&!me.veh&&me.gun===k&&!(k[0]==='b'&&k[1]==='m'&&bmOut());const rp=me.rl>0?1-me.rl/1.8:0,rs=Math.sin(Math.min(1,rp*4,(1-rp)*4)*1.5708);
+  for(const k in guns){const u=guns[k];u.visible=me.out&&!me.veh&&!tpvActive()&&me.gun===k&&!(k[0]==='b'&&k[1]==='m'&&bmOut());const rp=me.rl>0?1-me.rl/1.8:0,rs=Math.sin(Math.min(1,rp*4,(1-rp)*4)*1.5708);
    u.position.set(3.6+bob*.35-rs*.8,-4.2+Math.abs(bob)*.3+Math.sin(t/600)*.08-(1-up)*5-rs*.6+(rp>.75&&rp<.85?.4:0),-9+kick*1.5);u.rotation.set(kick*.14-(1-up)*.9+rs*.35,-rs*.3,-rs*.9);gunSway(u);if(fpDown){u.position.y-=fpDown*8;u.rotation.x-=fpDown*.7}if(u.fpL){const L=u.fpL,p=L.userData.p0||(L.userData.p0=L.position.clone()),k=rp>0&&rp<.85?Math.sin(Math.min(1,rp/.85)*Math.PI):0;L.position.set(p.x+k*1.2,p.y-k*3.5,p.z+k*5.5)}if(GUNS[k]?.[9]){u.rotation.y+=kick*1.3;u.rotation.z+=kick*.8}
    if(u.visible){clip.visible=rp>0&&rp<.8&&!GUNS[k][8];const drop=rp<.4?rp/.4:Math.max(0,1-(rp-.4)/.4);clip.position.set(2.2,-4.6-drop*5,-10);clip.rotation.z=-.5-drop*.6}
    if(!me.out)clip.visible=false;u.scale.setScalar(.6);u.flash.visible=kick>.6}
