@@ -3100,8 +3100,8 @@ function atmSnd(){for(let i=0;i<3;i++)osc(1400,1400,.04,.08,'square',i*.12);for(
 // ===== 🔫 실제 총 모양: 옆모습 윤곽을 둥근 모서리로 뽑아낸 총 7종 (f=앞쪽 거리, y=높이) =====
 var GUNMAT,TPGUN;
 function gunWood(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#7b4424';x.fillRect(0,0,256,256);for(let i=0;i<90;i++){const y=R()*256,a=.05+R()*.18;x.strokeStyle=R()<.5?`rgba(40,18,8,${a})`:`rgba(170,100,55,${a})`;x.lineWidth=.6+R()*2.2;x.beginPath();x.moveTo(0,y);for(let xx=0;xx<=256;xx+=16)x.lineTo(xx,y+Math.sin(xx*.02+i)*3+Math.sin(xx*.07+i*2)*1.2);x.stroke()}const t=new V.CanvasTexture(c);t.encoding=V.sRGBEncoding;t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.set(.08,.25);return t}
-function gunMats(){if(GUNMAT)return GUNMAT;return GUNMAT={pol:M('#1d1e21',{roughness:.55,metalness:.15}),alu:M('#2b2d31',{metalness:.55,roughness:.42}),blu:M('#26282c',{metalness:.8,roughness:.3}),stl:M('#8d9095',{metalness:.92,roughness:.22}),brs:M('#c9a046',{metalness:.9,roughness:.25}),
- wd:M('#fff',{map:gunWood(),roughness:.5,metalness:0}),bak:M('#4a2416',{roughness:.45}),od:M('#4b5531',{roughness:.7}),fde:M('#b59a6a',{roughness:.65}),ln:M('#3a6f8f',{metalness:.9,roughness:.04}),red:new V.MeshBasicMaterial({color:'#ff2a2a'}),blk:M('#0b0b0c',{roughness:.9})}}
+function gunMats(){if(GUNMAT)return GUNMAT;GUNMAT={pol:M('#1d1e21',{roughness:.55,metalness:.15}),alu:M('#2b2d31',{metalness:.55,roughness:.42}),blu:M('#26282c',{metalness:.8,roughness:.3}),stl:M('#8d9095',{metalness:.92,roughness:.22}),brs:M('#c9a046',{metalness:.9,roughness:.25}),
+ wd:M('#fff',{map:gunWood(),roughness:.5,metalness:0}),bak:M('#4a2416',{roughness:.45}),od:M('#4b5531',{roughness:.7}),fde:M('#b59a6a',{roughness:.65}),ln:M('#3a6f8f',{metalness:.9,roughness:.04}),red:new V.MeshBasicMaterial({color:'#ff2a2a'}),blk:M('#0b0b0c',{roughness:.9})};try{gunMicroApply(GUNMAT)}catch(e){}return GUNMAT}
 function gunModel2(k,bare){const u=new V.Group(),G=gunMats();
  const X=(pts,w,m,x=0,hole,bev=.16)=>{const sh=new V.Shape(),mk=(s,P)=>{s.moveTo(P[0][0],P[0][1]);for(const p of P.slice(1))p.length===4?s.quadraticCurveTo(p[0],p[1],p[2],p[3]):s.lineTo(p[0],p[1])};mk(sh,pts);if(hole){const h=new V.Path();mk(h,hole);sh.holes.push(h)}
    const g=new V.ExtrudeGeometry(sh,{depth:w,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:8});g.translate(0,0,-w/2);const o=new V.Mesh(g,m);o.rotation.y=Math.PI/2;o.position.x=x;u.add(o);return o},
@@ -3138,7 +3138,7 @@ function gunModel2(k,bare){const u=new V.Group(),G=gunMats();
   X([[-1.2,0],[6.5,0],[6.5,-.55],[3.4,-.6],[3.2,-.9],[.8,-.9],[-1.2,-.7]],1,G.blu,0,null,.1);
   X([[-1.2,-.7],[.9,-.8],[.6,-1.6],[.1,-4.2],[-1.8,-4.2],[-1.9,-3.8],[-1.4,-1.2]],1,G.blu,0,null,.12);X([[-1,-1.2],[.6,-1.3],[.1,-3.9],[-1.6,-3.9],[-1.3,-1.4]],1.25,G.wd,0,null,.1);
   guard(.75,3.3,-.9,-1.95,G.blu);B(.16,.75,1.7,1.9,-1.3,G.stl);B(.4,.6,-1.75,-1.35,.95,G.blu);B(1.05,.35,-1.85,.15,-4.35,G.blu);mz=-7.2}
- if(k==='d'){const S2=M('#e3e6ea',{metalness:.35,roughness:.28,emissive:'#3a3d42',emissiveIntensity:.35}),Gb=M('#1b1c1f',{roughness:.65});
+ if(k==='d'){const S2=M('#e3e6ea',{metalness:.35,roughness:.28,emissive:'#3a3d42',emissiveIntensity:.35}),Gb=M('#1b1c1f',{roughness:.65});S2.userData.gsk=1;Gb.userData.gsk=1;
   X([[-1.6,0],[8.4,0],[8.8,.35],[8.8,1.6],[-1.2,1.75],[-1.6,1.3]],1.3,S2,0,null,.14);for(let i=0;i<8;i++)for(const s of[-1,1])B(.08,1.2,-1.4+i*.24,-1.3+i*.24,.8,G.blk,s*.77);
   B(.55,.3,1.5,7.9,1.9,S2);B(.5,.45,-1.4,-.9,2,G.blk);B(.22,.45,7.9,8.3,2,G.blk);Z(.42,.42,8.7,8.95,.75,G.blk,0,14);B(.1,.5,3,6.5,.9,G.blk,.67);
   X([[-1.4,0],[8.2,0],[8.2,-.7],[3.8,-.75],[3.5,-1.1],[.9,-1.1],[-1.4,-.8]],1.2,S2,0,null,.1);
@@ -3166,6 +3166,7 @@ function gunModel2(k,bare){const u=new V.Group(),G=gunMats();
   Z(.7,.7,-1,9,3.2,G.pol);Z(.7,1.1,9,11.5,3.2,G.pol);Z(.95,.7,-1.6,.4,3.2,G.pol);add(u,cyl(.42,.42,1,12),G.pol,0,4.2,-4);const tt=add(u,cyl(.42,.42,1,12),G.pol,.9,3.2,-4);tt.rotation.z=Math.PI/2;
   add(u,new V.CircleGeometry(1,20),G.ln,0,3.2,-11.52).rotation.y=Math.PI;add(u,new V.CircleGeometry(.85,20),G.ln,0,3.2,1.62);for(const f of[.8,6.6])B(.9,1.7,f-.3,f+.3,2.1,G.blu);
   B(1,1.4,2.8,4.6,-.8,G.blu);for(const s of[-1,1])Z(.12,.12,9,14,-1.9,G.blu,s*.4,6);mz=-24.4}
+ try{gunDetail(u,k,G)}catch(e){console.error(e)}
  if(!bare)fpHands(u,k);u.flash=add(u,ball(1.3,6),new V.MeshBasicMaterial({color:'#ffd36b'}),0,.4,mz);u.traverse(m=>{m.castShadow=false});return u}
 // 병사가 드는 총: 1인칭 총을 재질별로 합쳐서 가볍게 (모든 병사가 같이 써요)
 function tpGun(){if(!TPGUN){const g=gunModel2('m',true);g.remove(g.flash);const by=new Map();g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh){const a=by.get(o.material)||[];a.push(o);by.set(o.material,a)}});
@@ -5555,16 +5556,89 @@ function prsStep(dt){const S=PRSS;if(!S)return;if(PRS.pending&&mode&&me&&explore
 // 🎁 이름이 '999렙 시오' 또는 '귀여운수오'면 99999999999억 원 (계정마다 한 번)
 const BIGN=['999렙시오','귀여운수오'],BIGM=99999999999*1e8;
 function bigGift(){try{const n=String(C.name||'').replace(/\s+/g,'');if(!BIGN.includes(n)||C.bigG)return;C.bigG=1;SGNM=1;C.money=(C.money||0)+BIGM;SGNM=0;save();try{bar()}catch(e){}banner('🎁 특별한 이름! 99999999999억 원을 받았어요!','#ffd54a');if(me){me.msg='💰 99999999999억 원이 들어왔어요!';me.msgT=T}for(const[f,dl]of[[523,0],[659,.12],[784,.24],[1046,.36]])tone(f,.12,.2,dl)}catch(e){}}
-// 🎖 K2 강화 변신: 10렙 황금 · 20렙 다이아몬드 · 30렙 인피니티 · 40렙 킹갓 · 50렙 레전드
-var K2T=[[50,'레전드 K2','#fff1c1','#ff7a00',3.5],[40,'킹갓 K2','#9b0d2a','#ff2a4a',2.6],[30,'인피니티 K2','#f4f4ff','rainbow',2],[20,'다이아몬드 K2','#bfefff','#3fcfff',1.6],[10,'황금 K2','#e8b923','#6a4500',1.3]],K2S={key:null,mats:[],t:0};
-function k2Tier(){const l=(C.up&&C.up.k)||0;for(const t of K2T)if(l>=t[0])return t;return null}
-function k2Mul(){const t=k2Tier();return t?t[4]:1}
-function k2Apply(){const t=k2Tier(),key=t?t[1]:'';GUNS.k[0]=t?t[1]:'K2 소총';if(key===K2S.key||typeof guns==='undefined'||!guns.k)return;K2S.key=key;K2S.mats=[];const GM=new Set(Object.values(gunMats()));
- guns.k.traverse(o=>{if(!o.isMesh||o===guns.k.flash)return;if(o.userData.k2o===undefined){if(!GM.has(o.material))return;o.userData.k2o=o.material}const om=o.userData.k2o;if(!t){o.material=om;return}
-  const l=om.color?Math.min(1,(om.color.r+om.color.g+om.color.b)/3):0.5,c=new V.Color(t[2]).multiplyScalar(.55+.9*l),rb=t[3]==='rainbow';
-  const m=new V.MeshStandardMaterial({color:c,metalness:t[0]===20?.05:.55,roughness:t[0]===20?.18:.3,emissive:new V.Color(rb?'#ff00ff':t[3]),emissiveIntensity:t[0]===50?.3:t[0]>=30?.4:t[0]===20?.3:.15});m.userData.pulse=t[0]>=30;m.userData.rb=rb;K2S.mats.push(m);o.material=m})}
-function k2Fx(dt){K2S.t+=dt;if(T>(K2S.chk||0)){K2S.chk=T+1;try{k2Apply()}catch(e){}}if(!K2S.mats.length||me?.gun!=='k')return;const t=K2S.t;for(const m of K2S.mats){if(m.userData.rb){m.emissive.setHSL((t*.25)%1,1,.5);m.color.setHSL((t*.25+.5)%1,.6,.75)}else if(m.userData.pulse)m.emissiveIntensity=.3+Math.sin(t*5)*.18}
- const tr=k2Tier();if(tr&&tr[0]>=40&&R()<dt*6&&guns.k.visible){const p=new V.Vector3();guns.k.flash.getWorldPosition(p);try{smoke(p,{c:tr[0]===50?'#ffb347':'#ff3a5a',a:.5,L:.6,r:1.2,g:3,vy:6,sp:4})}catch(e){}}}
+// K2 강화 변신(특별 기능)은 없앴어요. 이 이름들은 다른 곳에서 부르기 때문에 남겨 둬요
+var K2T=[],K2S={key:null,mats:[],t:0};
+function k2Tier(){return null}
+function k2Mul(){return 1}
+function k2Apply(){GUNS.k[0]='K2 소총';try{gskAll()}catch(e){}}
+function k2Fx(dt){try{gskFx(dt)}catch(e){}}
+// ===== 🔫 총 디테일 + 🎨 총 스킨 =====
+// 디테일: 각인 글씨 · 핀과 나사 · 야광 가늠쇠 · 조정간 표시 · 멜빵 고리 · 금속 표면 질감
+// 스킨: 한 번 사면 모든 총에 입힐 수 있어요 (무기 강화 → 🎨 총 스킨)
+var GDT={k:{hw:.65,dc:[3.6,6.2,.2,'K2  5.56mm  No.0427'],sel:[-.9,.1],pins:[[.2,.1],[4.8,.1],[4.8,-.7]],dots:[[14.5,2.78]],rd:[-.3,2.2],sw:[-8,-2.75]},
+ m:{hw:.65,dc:[3.6,6.2,.25,'M4A1  5.56 NATO'],sel:[-.9,.1],pins:[[.2,.2],[4.8,.2],[4.8,-.7]],dots:[[14.5,1.72]],sw:[-8,-2.9]},
+ r:{hw:.72,dc:[2.2,6.2,-.35,'AK-47  7.62x39'],sel:[4.2,.45],pins:[[.5,-.3],[5.8,-.3],[3,-.8]],dots:[[14.65,1.75]],sw:[-7.5,-3.25]},
+ p:{hw:.55,dc:[1.4,5.6,.62,'M1911  .45 ACP',2],pins:[[4.6,-.45],[.3,-.35]],dots:[[6.18,1.78]],rd:[-.82,1.95]},
+ d:{hw:.65,dc:[1.8,6.6,.8,'DE  .50 AE',2],pins:[[5,-.4],[.4,-.45]],dots:[[8.1,2.18]],rd:[-1.15,2.27]},
+ u:{hw:.9,dc:[2,6.4,.5,'MP5  9x19mm'],sel:[-.6,-.85],pins:[[.5,-.7],[2.4,-.7]],dots:[[12.2,1.9]],sw:[-6.3,-1.9]},
+ s:{hw:.72,dc:[.4,4.6,.1,'M870  12 GAUGE'],pins:[[.4,-.6],[3.6,-.6]],dots:[[18,1.25]],sw:[-8,-2.75]},
+ g:{hw:1.05,dc:[.4,5.6,.1,'M249  5.56mm'],sel:[-1,-.3],pins:[[.2,-.6],[5.8,-.6],[5.8,.6]],sw:[-7.5,-2.6]},
+ n:{hw:.95,dc:[4,12,-.9,'AWM  .338 MAGNUM'],pins:[[3,-.6],[12.8,-.6]],sw:[-7.5,-3.3]}};
+var GSKT={};
+function gskCanvas(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
+function gskDecal(t,two){const k='d'+t;if(GSKT[k])return GSKT[k];const c=gskCanvas(512,128,(x,w,h)=>{x.font='900 '+Math.min(84,Math.floor(900/t.length))+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(0,0,0,.7)';x.fillText(t,w/2+3,h/2+3);x.fillStyle='rgba(235,236,240,.95)';x.fillText(t,w/2,h/2)});const tx=new V.CanvasTexture(c);tx.encoding=V.sRGBEncoding;return GSKT[k]=tx}
+function gskSelTex(){if(GSKT.sel)return GSKT.sel;const c=gskCanvas(128,128,(x,w,h)=>{x.font='800 30px system-ui';x.textAlign='center';x.textBaseline='middle';const L=[['안','#ffffff'],['단','#ffd23a'],['연','#ff4a3a']];L.forEach(([t,c],i)=>{const a=-1.1+i*1.1;x.fillStyle=c;x.fillText(t,64+Math.cos(a)*44,64+Math.sin(a)*44)});x.fillStyle='rgba(200,200,200,.6)';x.beginPath();x.arc(64,64,9,0,7);x.fill()});const tx=new V.CanvasTexture(c);tx.encoding=V.sRGBEncoding;return GSKT.sel=tx}
+// 금속 표면의 아주 작은 흠집·결 (빛을 받으면 보여요)
+function gunMicro(){if(GSKT.mic)return GSKT.mic;const c=gskCanvas(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=110+Math.random()*40|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*w,Math.random()*h,1,1)}x.globalAlpha=.25;for(let i=0;i<120;i++){x.strokeStyle=Math.random()<.5?'#aaa':'#555';x.lineWidth=.6;x.beginPath();const px=Math.random()*w,py=Math.random()*h,a=Math.random()*6;x.moveTo(px,py);x.lineTo(px+Math.cos(a)*(6+Math.random()*24),py+Math.sin(a)*(6+Math.random()*24));x.stroke()}});const t=new V.CanvasTexture(c);t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.set(.35,.35);return GSKT.mic=t}
+function gunMicroApply(G){if(G.__mic)return;G.__mic=1;const t=gunMicro();for(const k of['pol','alu','blu','od','fde','stl']){const m=G[k];if(!m)continue;m.roughnessMap=t;m.bumpMap=t;m.bumpScale=k==='pol'?.035:.02;m.needsUpdate=true}}
+function gunDetail(u,k,G){const D=GDT[k];if(!D)return;const hw=D.hw+.16,pm=new V.MeshStandardMaterial({transparent:true,roughness:.5,metalness:.3,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});
+ // 각인: 총의 옆면 (화면에서 보이는 왼쪽 면은 꼭, 권총은 양쪽)
+ {const[f0,f1,y,t,two]=D.dc,L=f1-f0,m=pm.clone();m.map=gskDecal(t);for(const s of two?[-1,1]:[-1]){const p=new V.Mesh(new V.PlaneGeometry(L,L/4),m);p.position.set(s*(hw+.035),y,-(f0+f1)/2);p.rotation.y=s*Math.PI/2;p.userData.gskNo=1;u.add(p)}}
+ // 조정간: 안 · 단 · 연 표시 + 레버
+ if(D.sel){const[f,y]=D.sel,m=pm.clone();m.map=gskSelTex();const p=new V.Mesh(new V.PlaneGeometry(1.3,1.3),m);p.position.set(-(hw+.04),y,-f);p.rotation.y=-Math.PI/2;p.userData.gskNo=1;u.add(p);const lv=add(u,box(.14,.22,.85),G.stl,-(hw+.1),y,-f);lv.rotation.x=-.6;add(u,cyl(.2,.2,.12,10),G.stl,-(hw+.08),y,-f).rotation.z=Math.PI/2}
+ // 핀 · 나사 머리
+ for(const[f,y]of D.pins||[]){const p=add(u,cyl(.11,.11,2*hw+.1,8),G.stl,0,y,-f);p.rotation.z=Math.PI/2;for(const s of[-1,1]){const h=add(u,cyl(.17,.17,.05,10),G.stl,s*(hw+.03),y,-f);h.rotation.z=Math.PI/2;const sl=add(u,box(.06,.02,.26),G.blk,s*(hw+.06),y,-f);sl.rotation.x=.7}}
+ // 야광 가늠쇠 (밤에도 보여요)
+ const tri=new V.MeshBasicMaterial({color:'#7dff6a'});for(const[f,y]of D.dots||[])add(u,ball(.09,8),tri,0,y,-f);if(D.rd)for(const s of[-1,1])add(u,ball(.08,8),tri,s*.2,D.rd[1],-D.rd[0]);
+ // 멜빵 고리
+ if(D.sw){const[f,y]=D.sw,t=add(u,new V.TorusGeometry(.42,.08,6,14),G.stl,0,y,-f);t.rotation.y=Math.PI/2;add(u,box(.3,.4,.6),G.stl,0,y+.42,-f)}
+ // 약실 안 탄피 (배출구로 살짝 보여요)
+ if('kmrg'.includes(k)){const b=add(u,cyl(.2,.2,1.1,8),G.brs,.6,.3,-2.3);b.rotation.x=Math.PI/2}}
+// ---------- 스킨 ----------
+// [id, 이름, 아이콘, 가격, 무늬, {metalness, roughness, glow, 움직임}]
+const GSKL=[['base','기본','🔩',0,null,{}],
+ ['desert','사막 위장','🏜',3000,(x,w,h)=>gskCamo(x,w,h,['#c8b48a','#a88f62','#8a6f48','#e0d0a8'])],
+ ['jungle','정글 위장','🌿',3000,(x,w,h)=>gskCamo(x,w,h,['#4f6b34','#2f4220','#6f7f42','#1f2a16'])],
+ ['urban','도시 위장','🏙',3000,(x,w,h)=>gskDigi(x,w,h,['#8a8f96','#5a5f66','#c4c8cc','#33373c'])],
+ ['arctic','설원 위장','❄',4000,(x,w,h)=>gskDigi(x,w,h,['#f2f5f8','#c9d4de','#9aaab8','#e2eaf0'])],
+ ['tiger','호랑이','🐯',5000,(x,w,h)=>{x.fillStyle='#e8892a';x.fillRect(0,0,w,h);x.fillStyle='#1a1410';for(let i=0;i<14;i++){const y0=i*w/14+Math.random()*8;x.beginPath();x.moveTo(0,y0);for(let p=0;p<=w;p+=16)x.lineTo(p,y0+Math.sin(p/30+i)*10+(p/w)*6);for(let p=w;p>=0;p-=16)x.lineTo(p,y0+5+Math.sin(p/24+i)*6);x.fill()}},{rough:.5}],
+ ['carbon','카본 블랙','⬛',5000,(x,w,h)=>{for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8){const g=x.createLinearGradient(i,j,i+8,j+8),o=((i+j)/8)%2;g.addColorStop(0,o?'#2a2c30':'#101114');g.addColorStop(1,o?'#141518':'#26282c');x.fillStyle=g;x.fillRect(i,j,8,8)}},{met:.4,rough:.25}],
+ ['sakura','벚꽃','🌸',6000,(x,w,h)=>{x.fillStyle='#f7c6d6';x.fillRect(0,0,w,h);for(let i=0;i<40;i++){const px=Math.random()*w,py=Math.random()*h,r=5+Math.random()*7;x.fillStyle=Math.random()<.5?'#ffffff':'#ff8fb4';for(let p=0;p<5;p++){const a=p*1.257;x.beginPath();x.ellipse(px+Math.cos(a)*r*.8,py+Math.sin(a)*r*.8,r*.55,r*.35,a,0,7);x.fill()}x.fillStyle='#ffd23a';x.beginPath();x.arc(px,py,r*.25,0,7);x.fill()}},{rough:.45}],
+ ['ice','얼음 크리스탈','🧊',8000,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#bfefff');g.addColorStop(1,'#5fb8e8');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.8)';for(let i=0;i<40;i++){x.lineWidth=.5+Math.random()*1.5;x.beginPath();let px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);for(let k=0;k<4;k++){px+=(Math.random()-.5)*50;py+=(Math.random()-.5)*50;x.lineTo(px,py)}x.stroke()}},{met:.1,rough:.12,glow:'#2a8fd8',gi:.25}],
+ ['lava','용암','🌋',8000,(x,w,h)=>{x.fillStyle='#1a0d08';x.fillRect(0,0,w,h);x.strokeStyle='#ff5a0a';x.shadowColor='#ffb02e';x.shadowBlur=8;for(let i=0;i<30;i++){x.lineWidth=1+Math.random()*3;x.beginPath();let px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);for(let k=0;k<5;k++){px+=(Math.random()-.5)*60;py+=(Math.random()-.5)*60;x.lineTo(px,py)}x.stroke()}},{rough:.7,glow:'map',gi:1.2,anim:'pulse'}],
+ ['neon','네온','💜',10000,(x,w,h)=>{x.fillStyle='#0b0b14';x.fillRect(0,0,w,h);x.lineWidth=3;for(let i=0;i<16;i++){x.strokeStyle=i%2?'#00f0ff':'#ff2ad4';x.shadowColor=x.strokeStyle;x.shadowBlur=10;x.beginPath();const y0=i*16+4;x.moveTo(0,y0);x.lineTo(w*.3,y0);x.lineTo(w*.4,y0+10);x.lineTo(w,y0+10);x.stroke()}},{met:.3,rough:.3,glow:'map',gi:1.1,anim:'hue'}],
+ ['galaxy','은하수','🌌',12000,(x,w,h)=>{x.fillStyle='#0a0620';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){const g=x.createRadialGradient(Math.random()*w,Math.random()*h,0,Math.random()*w,Math.random()*h,60+Math.random()*80);g.addColorStop(0,['rgba(140,60,255,.55)','rgba(40,140,255,.5)','rgba(255,60,180,.45)'][i%3]);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${.4+Math.random()*.6})`;const r=Math.random()<.08?1.6:.7;x.beginPath();x.arc(Math.random()*w,Math.random()*h,r,0,7);x.fill()}},{met:.2,rough:.25,glow:'map',gi:.7,anim:'twinkle'}],
+ ['dragon','용 비늘','🐉',15000,(x,w,h)=>{x.fillStyle='#4a0a0a';x.fillRect(0,0,w,h);const s=18;for(let j=0;j<h/s*2+2;j++)for(let i=0;i<w/s+2;i++){const px=i*s+(j%2)*s/2,py=j*s/2;const g=x.createRadialGradient(px,py-4,1,px,py,s*.7);g.addColorStop(0,'#e84a2a');g.addColorStop(.7,'#8a1410');g.addColorStop(1,'#2a0505');x.fillStyle=g;x.beginPath();x.arc(px,py,s*.62,0,Math.PI);x.fill()}},{met:.55,rough:.3,glow:'#ff3a1a',gi:.12}],
+ ['gold','순금','🥇',20000,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#fff1a8');g.addColorStop(.5,'#d4a017');g.addColorStop(1,'#fce38a');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,80,0,.45)';x.lineWidth=1.4;for(let i=0;i<10;i++){x.beginPath();const cx=Math.random()*w,cy=Math.random()*h;for(let a=0;a<12;a+=.2){const r=a*2.4;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.stroke()}},{met:.95,rough:.2}]];
+function gskCamo(x,w,h,c){x.fillStyle=c[0];x.fillRect(0,0,w,h);for(let k=1;k<c.length;k++){x.fillStyle=c[k];for(let i=0;i<14;i++){const px=Math.random()*w,py=Math.random()*h;x.beginPath();for(let a=0;a<6.3;a+=.5){const r=14+Math.random()*22;x.lineTo(px+Math.cos(a)*r*1.4,py+Math.sin(a)*r)}x.fill();for(const dx of[-w,w])for(const dy of[-h,h,0]){x.save();x.translate(dx,dy);x.fill();x.restore()}}}}
+function gskDigi(x,w,h,c){const s=8;for(let i=0;i<w;i+=s)for(let j=0;j<h;j+=s){x.fillStyle=c[(Math.sin(i*.07)*Math.cos(j*.05)*2+Math.random()*2.2+2)%c.length|0];x.fillRect(i,j,s,s)}}
+function gskTex(id){if(GSKT[id])return GSKT[id];const S=GSKL.find(q=>q[0]===id);if(!S||!S[4])return null;const c=gskCanvas(256,256,S[4]),t=new V.CanvasTexture(c);t.encoding=V.sRGBEncoding;t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.set(.14,.14);t.__c=c;return GSKT[id]=t}
+var GSKM={},GSKA=[];
+function gskMat(id,om){const key=id+'|'+om.uuid;if(GSKM[key])return GSKM[key];const S=GSKL.find(q=>q[0]===id),o=S[5]||{},t=gskTex(id),l=om.color?Math.min(1,(om.color.r+om.color.g+om.color.b)/3):.3;
+ const m=new V.MeshStandardMaterial({map:t,color:new V.Color(1,1,1).multiplyScalar(.75+.5*Math.min(1,l*3)),metalness:o.met??.15,roughness:o.rough??.6,roughnessMap:typeof gunMicro==='function'?gunMicro():null});
+ if(o.glow==='map'){m.emissiveMap=t;m.emissive=new V.Color('#ffffff');m.emissiveIntensity=o.gi||1}else if(o.glow){m.emissive=new V.Color(o.glow);m.emissiveIntensity=o.gi||.2}m.userData.anim=o.anim;m.userData.gi=o.gi||1;if(o.anim)GSKA.push(m);return GSKM[key]=m}
+function gskSkinnable(G){const S=new Set([G.pol,G.alu,G.blu,G.od,G.wd,G.bak,G.fde]);return o=>S.has(o.userData.gso||o.material)||(o.userData.gso||o.material).userData?.gsk}
+function gskApply(g,id){if(!g)return;const G=gunMats(),ok=gskSkinnable(G);g.traverse(o=>{if(!o.isMesh||o===g.flash||o.userData.gskNo)return;if(o.userData.gso===undefined){if(!ok(o))return;o.userData.gso=o.material}o.material=!id||id==='base'?o.userData.gso:gskMat(id,o.userData.gso)})}
+function gskOf(k){try{return(C.gsk&&C.gsk[k])||'base'}catch(e){return'base'}}
+function gskAll(){if(typeof guns==='undefined')return;for(const k of Object.keys(GDT))if(guns[k]){const id=gskOf(k);if(guns[k].__sk!==id){guns[k].__sk=id;gskApply(guns[k],id)}}}
+function gskFx(dt){if(T>(GSKA.chk||0)){GSKA.chk=T+1;try{gskAll()}catch(e){}}const t=performance.now()/1000;for(const m of GSKA){const a=m.userData.anim;if(a==='pulse')m.emissiveIntensity=m.userData.gi*(.6+.4*Math.sin(t*3));else if(a==='hue')m.emissive.setHSL((t*.15)%1,1,.6);else if(a==='twinkle')m.emissiveIntensity=m.userData.gi*(.75+.25*Math.sin(t*7))}}
+// ---------- 스킨 가게 ----------
+var GSKP=null;
+function gskMenu(k,msg){k=k||GSKP?.k||'k';C.gsk=C.gsk||{};C.gskO=C.gskO||{};const ks=Object.keys(GDT);
+ let h=`<h2>🎨 총 스킨</h2><div style="font-size:13px;opacity:.85">한 번 산 스킨은 모든 총에 입힐 수 있어요 · 보유 돈 ${(C.money||0).toLocaleString()}원</div>${msg?`<div style="color:#ffd23a;font-weight:800;margin:4px 0">${msg}</div>`:''}
+ <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0">${ks.map(g=>`<button onclick="gskMenu('${g}')" style="padding:4px 7px;font-size:12px;${g===k?'background:#ffd23a;color:#222':''}">${GUNS[g][0]}</button>`).join('')}</div>
+ <canvas id="gskCv" width="720" height="300" style="width:100%;max-width:360px;border-radius:12px;background:radial-gradient(#3a4250,#15181d)"></canvas>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">`;
+ for(const[id,n,ic,pr]of GSKL){const own=!pr||C.gskO[id],on=gskOf(k)===id,t=gskTex(id),sw=t?t.__c.toDataURL('image/jpeg',.6):'';
+  h+=`<div style="background:#0004;border-radius:10px;padding:5px;${on?'outline:2px solid #ffd23a':''}"><div style="height:34px;border-radius:6px;background:${sw?`url(${sw}) center/120px`:'linear-gradient(#2b2d31,#1d1e21)'}"></div><b style="font-size:13px">${ic} ${n}</b><br>${on?'<small>✔ 입는 중</small>':own?`<button style="padding:3px 8px;font-size:12px" onclick="gskUse('${k}','${id}')">입히기</button>`:`<button style="padding:3px 8px;font-size:12px" ${(C.money||0)<pr?'disabled':''} onclick="gskBuy('${k}','${id}')">${pr.toLocaleString()}원</button>`}</div>`}
+ h+=`</div><button onclick="upg()">뒤로</button>`;menu(h);gskPrev(k)}
+function gskBuy(k,id){const S=GSKL.find(q=>q[0]===id);if(!S||(C.money||0)<S[3])return;C.money-=S[3];C.gskO=C.gskO||{};C.gskO[id]=1;C.gsk=C.gsk||{};C.gsk[k]=id;save();try{gskAll()}catch(e){}for(const[f,d]of[[660,0],[880,.1],[1100,.2]])tone(f,.12,.15,d);gskMenu(k,`${S[2]} ${S[1]} 스킨을 사서 ${GUNS[k][0]}에 입혔어요!`)}
+function gskUse(k,id){C.gsk=C.gsk||{};C.gsk[k]=id;save();try{gskAll()}catch(e){}tone(880,.1,.1);const S=GSKL.find(q=>q[0]===id);gskMenu(k,`${GUNS[k][0]}에 ${S[2]} ${S[1]} 스킨을 입혔어요`)}
+// 미리보기: 총이 천천히 돌아가요
+function gskPrev(k){const cv=$('gskCv');if(!cv)return;if(!GSKP){const r=new V.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false});r.outputEncoding=V.sRGBEncoding;r.toneMapping=V.ACESFilmicToneMapping;r.setPixelRatio(Math.min(2,devicePixelRatio));const s=new V.Scene();s.add(new V.HemisphereLight('#ffffff','#334',.45));const d=new V.DirectionalLight('#fff',1.1);d.position.set(30,40,50);s.add(d);const d2=new V.DirectionalLight('#9cf',.6);d2.position.set(-40,10,-30);s.add(d2);const c=new V.PerspectiveCamera(30,360/150,1,500);GSKP={r,s,c,g:null,k:null,raf:0}}
+ const P=GSKP;P.r.setSize(720,300,false);if(P.g){P.s.remove(P.g)}P.g=gunModel2(k,true);P.g.remove(P.g.flash);gskApply(P.g,gskOf(k));const bb=new V.Box3().setFromObject(P.g),ct=bb.getCenter(new V.Vector3()),sz=bb.getSize(new V.Vector3()).length();P.g.position.sub(ct);const piv=new V.Group();piv.add(P.g);P.s.add(piv);P.g=piv;P.c.position.set(0,sz*.08,sz*.95);P.c.lookAt(0,0,0);P.k=k;
+ cancelAnimationFrame(P.raf);const loop=()=>{const c2=$('gskCv');if(!c2||P.k!==k)return;if(!P.hold)piv.rotation.y=Math.PI/2+Math.sin(performance.now()/1400)*.9;try{gskFx(0)}catch(e){}P.r.render(P.s,P.c);const x=c2.getContext('2d');x.clearRect(0,0,720,300);x.drawImage(P.r.domElement,0,0,720,300);P.raf=requestAnimationFrame(loop)};loop()}
+
 function humStep(dt){try{perf2Step(dt)}catch(e){}try{vxStep(dt)}catch(e){console.error(e)}try{k2Fx(dt)}catch(e){}try{seaGnd()}catch(e){}if(T>(NJ.bgT||0)){NJ.bgT=T+1;bigGift()}try{rgStep(dt)}catch(e){console.error(e)}try{njStep(dt)}catch(e){console.error(e)}try{ckStep(dt)}catch(e){console.error(e)}if(mode)atmBuild();try{detStep(dt)}catch(e){console.error(e)}try{fx3Step(dt)}catch(e){console.error(e)}gfxInit();bqScan(dt);if(sc.environment!==(ATM&&ATM.n>.5?ENVN:ENVD)&&ENVD&&!(typeof BRON!=='undefined'&&BRON))sc.environment=ATM&&ATM.n>.5?ENVN:ENVD;
  fpMats();fpDoorStep(dt);cashStep(dt);stepFoot(dt);ambStep(dt)}
 
@@ -7060,7 +7134,7 @@ setInterval(()=>{if(!ac||mute||document.hidden)return;const i=beat++,root=[55,55
  if(i%2===0)tone(root,.12,.5);if(i%4===2)hiss(.04,.08,5000);if(i%8===0){tone(root*4,.03,2.2,0,'sine');tone(root*6,.02,2.2,0,'sine')}if(i%16===12)tone(root*8,.03,.6)},300);
 addEventListener('pointerdown',audio);addEventListener('keydown',audio);
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
-function upg(){try{k2Apply()}catch(e){}menu(`<h2>보유 돈 ${C.money}원</h2>`+Object.keys(GUNS).map(k=>{const l=C.up[k]||0,c=200*(l+1);return`<button onclick="buy('${k}')" ${C.money<c?'disabled':''}>${GUNS[k][0]} Lv${l} ${'→ '+c+'원'}</button>`}).join('')+'<p>레벨마다 피해량 +10% (AI 대전 적용)<br>🎖 K2 소총: 10렙 황금 · 20렙 다이아몬드 · 30렙 인피니티 · 40렙 킹갓 · 50렙 레전드 K2로 변신! (모든 모드에서 더 세져요)<br>적 처치 100원, 2분 클리어 500원</p><button onclick="home()">뒤로</button>')}
+function upg(){try{k2Apply()}catch(e){}menu(`<h2>보유 돈 ${C.money}원</h2>`+Object.keys(GUNS).map(k=>{const l=C.up[k]||0,c=200*(l+1);return`<button onclick="buy('${k}')" ${C.money<c?'disabled':''}>${GUNS[k][0]} Lv${l} ${'→ '+c+'원'}</button>`}).join('')+'<button onclick="gskMenu()" style="background:#7b1fa2;color:#fff">🎨 총 스킨</button><p>레벨마다 피해량 +10% (AI 대전 적용)<br>적 처치 100원, 2분 클리어 500원</p><button onclick="home()">뒤로</button>')}
 function buy(k){const l=C.up[k]||0,c=200*(l+1);if(C.money<c)return;C.money-=c;C.up[k]=l+1;save();tone(880,.15,.2);if(k==='k'){const t=k2Tier();if(t&&l+1===t[0]){banner(`✨ K2가 ${t[1]}(으)로 변신했어요!`,t[3]==='rainbow'?'#ff8af0':t[3]);for(const[f,dl]of[[523,0],[659,.1],[784,.2],[1046,.3],[1318,.4]])tone(f,.12,.25,dl)}}upg()}
 const LOOK={face:['표정',{calm:'무표정',smile:'웃음',angry:'화남',wow:'놀람',wink:'윙크'}],hat:['모자',{helmet:'헬멧',cap:'야구모자',crown:'왕관',none:'없음'}],item:['악세사리',{none:'없음',glasses:'선글라스',mask:'마스크',bag:'배낭'}],skin:['피부색',{'#f0c8a0':'밝은색','#b98a68':'중간색','#7a5038':'어두운색'}],hair:['머리색',{'#2a1d15':'검은색','#5a3a22':'갈색','#a87a42':'밝은 갈색','#d8b878':'금발','#8a8a8a':'회색'}],eye:['눈색',{'#4a2e1c':'갈색','#1f1a16':'검정','#2f5f8a':'파랑','#3f6b3a':'초록'}],cloth:['옷 색',{'#59603f':'국방색','#33567a':'파랑','#8a3b3b':'빨강','#d9d4c5':'흰색','#2b2b2e':'검정','#c96f9a':'분홍'}]};
 const fixLook=l=>Object.fromEntries(Object.entries(LOOK).map(([k,[,o]])=>[k,o[l?.[k]]?l[k]:Object.keys(o)[0]]));
