@@ -6199,13 +6199,13 @@ function simOpen(){const SB='margin:0;width:auto;min-width:0;padding:6px 0;font-
  const L=$('simList');if(L&&SIM.sy)L.scrollTop=SIM.sy;if(L)L.onscroll=()=>{SIM.sy=L.scrollTop}}
 function simGo(){try{simFlatOff()}catch(e){}HERO.on=0;SIM.on=1;try{if(C.era==='mid'){C.era='modern';save()}}catch(e){}start(null,0,2)}
 // 대열: 블루는 남쪽, 레드는 북쪽에 줄지어 서요
-function simStart(){setTimeout(()=>{if(SIM.on&&mode)simFlatOn()},0);const place=(t,list,y0,dir)=>{list.forEach((f,i)=>{const big=f.boss?1:0,cols=10,r=Math.floor(i/cols),c=i%cols-(cols-1)/2;f.x=800+c*(big?70:30)+(R()-.5)*6;f.y=y0+dir*r*(big?70:30);f.a=dir>0?Math.PI/2:-Math.PI/2;if(t==='a')f.ally=true});};
+function simStart(){SIM.t0=null;setTimeout(()=>{if(SIM.on&&mode)simFlatOn()},0);const place=(t,list,y0,dir)=>{list.forEach((f,i)=>{const big=f.boss?1:0,cols=10,r=Math.floor(i/cols),c=i%cols-(cols-1)/2;f.x=800+c*(big?70:30)+(R()-.5)*6;f.y=y0+dir*r*(big?70:30);f.a=dir>0?Math.PI/2:-Math.PI/2;if(t==='a')f.ally=true});};
  const mk=t=>{const L=[];for(const k of Object.keys(SIMU)){const n=SIM.n[t][k]||0;for(let i=0;i<n;i++){const u=SIMU[k].mk(t);u.ally=t==='a';u.__red=t==='e';u.sk=k;L.push(u)}}L.sort((a,b)=>(a.boss?1:0)-(b.boss?1:0));return L};
  const A=mk('a'),E=mk('e');place('a',A,1260,1);place('e',E,340,-1);allies.push(...A);foes.push(...E);order='charge';
  me.x=800;me.y=SIM.join?1200:1500;me.a=-Math.PI/2;me.wave=1;me.next=1e9;me.wn=0;if(!SIM.join){abShT=1e9;me.hp=500}heroClear();
  for(const k of['k','m','p'])if(!me.guns.includes(k)){me.guns.push(k);me.mag[k]=GUNS[k][7]||50}me.gun='k';me.out=true;
  setTimeout(()=>{banner(`🎮 🔵 블루 ${A.length} vs 🔴 레드 ${E.length} · 전투 시작!`,'#ffd23a');me.msg=SIM.join?'🔫 블루 팀으로 참전했어요 · 레드를 무찌르세요':'👀 관전 중이에요 · 나는 무적이고 아무도 나를 노리지 않아요';me.msgT=T},300)}
-function simStep(left,dt){heroFx(dt);if(keys.it){keys.it=0}for(const f of[...allies,...foes])if(f.mon&&!f.dead)simMon(f,dt);
+function simStep(left,dt){if(SIM.t0==null){SIM.t0=T;SIM.a0=allies.length;SIM.e0=foes.length}try{simTools()}catch(e){}heroFx(dt);if(keys.it){keys.it=0}for(const f of[...allies,...foes])if(f.mon&&!f.dead)simMon(f,dt);
  const al=allies.filter(f=>!f.dead).length;
  // 양쪽 히어로 필살기 · 보스 충격파
  for(const f of[...allies,...foes]){if(f.dead)continue;if(f.hero){if(f.hcd==null)f.hcd=T+2+R()*5;if(T>=f.hcd){const ok=heroCast(f,f.hero,.7);f.hcd=T+(ok?HEROS[f.hero].cd*2+R()*3:1.5)}}
@@ -6213,9 +6213,9 @@ function simStep(left,dt){heroFx(dt);if(keys.it){keys.it=0}for(const f of[...all
    if(T>=f.bt){f.bt=T+4+R()*2;const en=simEnemies(f).filter(t=>!t.dead);let nb=0;for(const t of en)if(dist(t,f)<220)nb++;if(nb>=1){f.bsl={x:f.x,y:f.y,r:210,t:T+1};heroWarn(f.x,f.y,210,1)}else{const a0=f.a;for(let i=0;i<12;i++){f.a=i/12*6.283;shoot(f,'m',false)}f.a=a0}}}}
  if(me.wave===1&&T>1){if(!left)return end(true);if(!al&&!SIM.join)return end(false)}}
 function simEnemies(f){return f.__red?[...allies,...(SIM.join&&me.hp>0?[me]:[])]:foes}
-function simEnd(win){mode=null;heroClear();abShT=0;const A=allies.filter(f=>!f.dead).length,E=foes.filter(f=>!f.dead).length,by={};for(const f of[...allies,...foes])if(!f.dead){const k=(f.ally?'🔵 ':'🔴 ')+(SIMU[f.sk]?.n||f.name);by[k]=(by[k]||0)+1}SIM.on=0;
+function simEnd(win){mode=null;SIM.spd=1;try{simTools()}catch(e){}heroClear();abShT=0;const A=allies.filter(f=>!f.dead).length,E=foes.filter(f=>!f.dead).length,by={};for(const f of[...allies,...foes])if(!f.dead){const k=(f.ally?'🔵 ':'🔴 ')+(SIMU[f.sk]?.n||f.name);by[k]=(by[k]||0)+1}SIM.on=0;
  menu(`<h1>${win?'🔵 블루 팀 승리!':'🔴 레드 팀 승리!'}</h1><p style="font-size:16px;line-height:1.7">전투 시간 ${fmtT(Math.floor(T))}<br>살아남은 병력: 🔵 ${A}명 · 🔴 ${E}명</p><p style="font-size:13px;line-height:1.6;margin:0">${Object.entries(by).map(([k,v])=>`${k} ${v}명`).join('<br>')||'모두 쓰러졌어요'}</p><button onclick="simGo()">같은 편성으로 다시</button><button onclick="simOpen()">편성 바꾸기</button><button onclick="home()">메인 화면</button>`)}
-function simReset(){try{simFlatOff()}catch(e){}if(!SIM.on)return;SIM.on=0;abShT=0;heroClear()}
+function simReset(){try{simFlatOff()}catch(e){}SIM.spd=1;setTimeout(()=>{try{simTools()}catch(e){}},0);if(!SIM.on)return;SIM.on=0;abShT=0;heroClear()}
 // ---------- 🐗🥷🐉 시뮬레이터 몬스터: 멧돼지(돌진 박치기) · 닌자(날며 표창) · 용 3종(입김) ----------
 function simMonU(k,t){const D=SIMM[k];return{x:0,y:0,a:0,hp:D.hp,max:D.hp,mon:k,name:D.n,cd:1+R(),ally:t==='a',look:randomLook()}}
 function simMonMk(f){const k=f.mon;let u;
@@ -6557,6 +6557,21 @@ function simTerOn(){const k=SIM.ter||'grass';if(!SIM.gnd)return;SIM.gnd.material
  if(SIM.deco){sc.remove(SIM.deco);SIM.deco=null}if(k==='grass')return;const G=new V.Group();for(let i=0;i<110;i++){const a=R()*6.283,r=200+Math.sqrt(R())*1400,p=mzProp(k);p.position.set(800+Math.cos(a)*r*1.1,0,800+Math.sin(a)*r);p.rotation.y=R()*6;G.add(p)}
  G.traverse(o=>{o.layers.set(1);o.__l1=1});sc.add(G);SIM.deco=G}
 function simTerOff(){if(SIM.deco){sc.remove(SIM.deco);SIM.deco=null}}
+// ---------- 🎥 시뮬레이터 관전 도구: 속도(느리게·빠르게) · 🚁 하늘 시점 · 실시간 전황판 ----------
+function simTools(){let d=$('simTools');const on=SIM.on&&mode;if(!on){if(d)d.hidden=true;return}
+ if(!d){d=document.createElement('div');d.id='simTools';d.style.cssText='position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:22;width:min(440px,92vw);font:800 13px system-ui;color:#fff;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none';
+  d.innerHTML='<div id="stBar" style="display:flex;height:16px;border-radius:8px;overflow:hidden;border:2px solid #fff8;background:#0006"><i style="background:linear-gradient(90deg,#1e63c6,#4da3ff);transition:width .25s"></i><i style="background:linear-gradient(90deg,#ff5a4a,#b71c1c);transition:width .25s"></i></div><div id="stTx" style="margin:2px 0 4px"></div><div id="stBt" style="display:flex;gap:4px;justify-content:center;pointer-events:auto"></div>';document.body.appendChild(d);
+  const bt=d.querySelector('#stBt'),B=(t,f,k)=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.style.cssText='margin:0;width:auto;min-width:0;padding:4px 7px;font-size:12px;border-radius:9px;white-space:nowrap';b.onpointerdown=e=>{e.stopPropagation()};b.onclick=e=>{e.stopPropagation();f();simTools()};bt.appendChild(b)};
+  B('🐢¼',()=>SIM.spd=.25,'s.25');B('🐌½',()=>SIM.spd=.5,'s.5');B('▶1x',()=>SIM.spd=1,'s1');B('⏩2x',()=>SIM.spd=2,'s2');B('⏩4x',()=>SIM.spd=4,'s4');B('🚁하늘',()=>{SIM.sky=!SIM.sky},'sky')}
+ d.hidden=false;const A=allies.filter(f=>!f.dead).length,E=foes.filter(f=>!f.dead).length,tot=Math.max(1,A+E),key=A+'|'+E+'|'+(SIM.spd||1)+'|'+!!SIM.sky+'|'+Math.floor(T-(SIM.t0||T));if(d.__k===key)return;d.__k=key;
+ const is=d.querySelectorAll('#stBar i');is[0].style.width=A/tot*100+'%';is[1].style.width=E/tot*100+'%';
+ const A0=SIM.a0||A,E0=SIM.e0||E;d.querySelector('#stTx').textContent=`🔵 블루 ${A} / ${A0}  ·  🔴 레드 ${E} / ${E0}  ·  ⏱ ${Math.floor((T-(SIM.t0||T))/60)}분 ${Math.floor((T-(SIM.t0||T))%60)}초`;
+ for(const b of d.querySelectorAll('#stBt button')){const k=b.dataset.k,act=k==='sky'?!!SIM.sky:k==='s'+(SIM.spd||1);b.style.background=act?'#ffd23a':'';b.style.color=act?'#222':''}}
+// 하늘 시점: 그리기 바로 전에 카메라를 높이 올리고, 그린 뒤 원래대로 돌려요
+function simCamPre(){if(!(SIM.on&&SIM.sky&&mode&&me))return null;const sv={p:cam.position.clone(),q:cam.quaternion.clone(),fn:sc.fog&&sc.fog.near,ff:sc.fog&&sc.fog.far,hid:[]};
+ const a=me.a,gy=groundY(me.x,me.y);cam.position.set(me.x-Math.cos(a)*380,gy+460,me.y-Math.sin(a)*380);cam.lookAt(me.x+Math.cos(a)*160,gy,me.y+Math.sin(a)*160);
+ if(sc.fog){sc.fog.near=900;sc.fog.far=4200}for(const c of cam.children)if(c.visible){c.visible=false;sv.hid.push(c)}return sv}
+function simCamPost(sv){if(!sv)return;cam.position.copy(sv.p);cam.quaternion.copy(sv.q);if(sc.fog){sc.fog.near=sv.fn;sc.fog.far=sv.ff}for(const c of sv.hid)c.visible=true}
 // 🎁 이름이 '999렙 시오' 또는 '귀여운수오'면 99999999999억 원 (계정마다 한 번)
 const BIGN=['999렙시오','귀여운수오'],BIGM=99999999999*1e8;
 function bigGift(){try{const n=String(C.name||'').replace(/\s+/g,'');if(!BIGN.includes(n)||C.bigG)return;C.bigG=1;SGNM=1;C.money=(C.money||0)+BIGM;SGNM=0;save();try{bar()}catch(e){}banner('🎁 특별한 이름! 99999999999억 원을 받았어요!','#ffd54a');if(me){me.msg='💰 99999999999억 원이 들어왔어요!';me.msgT=T}for(const[f,dl]of[[523,0],[659,.12],[784,.24],[1046,.36]])tone(f,.12,.2,dl)}catch(e){}}
@@ -8119,7 +8134,7 @@ let last=0,kick=0,prevCd=0,walk=0,px=0,py=0,up=1,was='';
 let loopErr=0;function loop(t){requestAnimationFrame(loop);try{loopBody(t)}catch(e){if(loopErr++<5)console.error(e)}}
 function loopBody(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
  if(!mode&&$('menu').classList.contains('home')&&!$('menu').hidden)homeFrame(dt);
- if((mode==='ai'||mode==='pvp')&&!(mode==='ai'&&!cyCo&&!mates.length&&!$('phone').hidden)&&!(cyber&&!cyCo&&(cyPick||!$('cySh').hidden||!$('cyMt').hidden)))step(dt);
+ if((mode==='ai'||mode==='pvp')&&!(mode==='ai'&&!cyCo&&!mates.length&&!$('phone').hidden)&&!(cyber&&!cyCo&&(cyPick||!$('cySh').hidden||!$('cyMt').hidden))){const sp=SIM.on&&mode==='ai'?(SIM.spd||1):1;if(sp<1)step(dt*sp);else for(let i=0;i<sp&&mode;i++)step(dt)}
  if(me&&(mode==='ai'||mode==='pvp')){
   if(cv.width!==Math.floor(innerWidth*ren.getPixelRatio())||cv.height!==Math.floor(innerHeight*ren.getPixelRatio())){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight}
   const fov=me.out&&me.gun==='n'?38:72;cam.fov=fov;cam.updateProjectionMatrix();
@@ -8146,7 +8161,7 @@ function loopBody(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
   planes.forEach((p,i)=>{const per=48+i*19,ts=t/1000+i*23,k=Math.floor(ts/per),u=ts-k*per,dur=7;if(u>dur){p.position.set(me.x,-4000,me.y);return}const h=Math.sin(k*12.9898+i*78.233)*43758.5453,ang=(h-Math.floor(h))*6.283,off=(i?1:-1)*(300+200*((k+i)%3)),L=5200,f=u/dur*2-1,c=Math.cos(ang),sn=Math.sin(ang);p.position.set(me.x+c*f*L-sn*off,950+i*160,me.y+sn*f*L+c*off);p.rotation.set(0,-ang,0)});
   for(const p of props){const i=props.indexOf(p),f=(explore||cyber?mates:foes).find(f=>f.v===i&&!f.dead);if(f){p.remote=true;park(p,f.x,f.y,f.a,true,p.k==='jet'?f.z:0)}else if(p.remote){p.remote=false;park(p,p.x,p.y,p.a,false)}}
   stream();sky.position.copy(cam.position);blades(me.x,me.y);ring.visible=mode==='pvp';
-  const z=zone();ring.scale.set(z,1,z);try{heroCam()}catch(e){}try{simFlatDraw()}catch(e){}ren.render(sc,cam)}
+  const z=zone();ring.scale.set(z,1,z);try{heroCam()}catch(e){}try{simFlatDraw()}catch(e){}let _scv=null;try{_scv=simCamPre()}catch(e){}ren.render(sc,cam);try{simCamPost(_scv)}catch(e){}}
  }
 cv.oncontextmenu=e=>e.preventDefault();cv.onpointerdown=e=>{const p={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY};
  if(e.pointerType==='mouse'&&e.button===2){chgM=1;cv.requestPointerLock?.()?.catch?.(()=>{});return}if(e.pointerType==='mouse'){fire=true;cv.requestPointerLock?.()?.catch?.(()=>{});aim=p}else if(p.x<innerWidth/2)move=p;else aim=p};
