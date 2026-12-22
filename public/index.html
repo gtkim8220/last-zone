@@ -6372,7 +6372,7 @@ function wkPose(o,u,dt){const gy=groundY(u.x,u.y),d=o.userData;d.ph=(d.ph||0)+(u
  o.visible=true;if(o.tag)o.tag.visible=true;o.position.set(u.x,gy+(u.h||0)+(u.mv?Math.abs(Math.sin(d.ph))*1.2:0),u.y);o.rotation.set(0,-u.a,0);
  o.legs.forEach((L,i)=>L.rotation.z=u.mv&&!(u.h>5)?Math.sin(d.ph+i*Math.PI)*.7:u.h>5?.25:0);o.arms[1].rotation.z=u.mv?-Math.sin(d.ph)*.6:0;
  o.tail.rotation.y=Math.sin(T*3+u.x)*.3;o.cape.rotation.x=Math.sin(T*4)*.08;o.cloud.visible=(u.h||0)>4;if(o.cloud.visible)o.cloud.rotation.y+=dt*2;
- const sk=u.sk,t=u.skT||0;let spin=0,ext=1,sz=.9,ax=0;
+ const sk=u.ws,t=u.skT||0;let spin=0,ext=1,sz=.9,ax=0;
  if(sk==='swing'){spin=t<.3?-t*2:Math.min(1,(t-.3)/.3)*Math.PI*2;sz=.15}
  else if(sk==='extend'){sz=0;ax=-1.2;ext=t<.25?1+t/.25*9:t<.5?10:Math.max(1,10-(t-.5)/.25*9)}
  else if(sk==='pillar'){ax=t<.5?-2.6:-1;sz=t<.5?1.6:.3}
@@ -6381,25 +6381,25 @@ function wkPose(o,u,dt){const gy=groundY(u.x,u.y),d=o.userData;d.ph=(d.ph||0)+(u
  if(sk!=='clone'){o.arms[0].rotation.z=ax;o.hd.rotation.z=0}o.up2.rotation.y=spin;o.staff.rotation.z=sz;o.sm.scale.set(ext,1+(ext-1)*.06,1+(ext-1)*.06)}
 // 인공지능: en = 맞힐 상대들, hit(t,d) = 맞히기, mkClone(u,x,y) = 분신 만들기
 function wkAI(u,dt,en,hit,mkClone,keep){if(u.dead)return;if(u.cl){u.life-=dt;if(u.life<=0){u.dead=true;return}}
- let tg=null,bd=1e9;for(const t of en){if(t.dead||t.hp<=0)continue;const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<bd){bd=d;tg=t}}u.mv=0;if(!tg){u.sk=null;u.h=Math.max(0,(u.h||0)-dt*120);return}
+ let tg=null,bd=1e9;for(const t of en){if(t.dead||t.hp<=0)continue;const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<bd){bd=d;tg=t}}u.mv=0;if(!tg){u.ws=null;u.h=Math.max(0,(u.h||0)-dt*120);return}
  const to=Math.atan2(tg.y-u.y,tg.x-u.x),go=(a,v)=>{const nx=u.x+Math.cos(a)*v*dt,ny=u.y+Math.sin(a)*v*dt;if(keep&&!keep(nx,ny))return;u.x=nx;u.y=ny;u.mv=1};const near=(x,y,r)=>en.filter(t=>!t.dead&&t.hp>0&&Math.hypot(t.x-x,t.y-y)<r);
  const snd=(f,l)=>{try{if(Math.hypot(me.x-u.x,me.y-u.y)<700)tone(f,.12,l||.15,0,'square')}catch(e){}};
- if(!u.sk){u.a=wgTurn(u.a,to,dt*8);u.cd-=dt;u.ccd=(u.ccd||0)-dt;if(bd>60)go(to,u.cl?210:235);
+ if(!u.ws){u.a=wgTurn(u.a,to,dt*8);u.cd-=dt;u.ccd=(u.ccd||0)-dt;if(bd>60)go(to,u.cl?210:235);
   if(u.cd<=0){u.skT=0;u.done=0;
-   if(!u.cl&&u.ccd<=0&&u.hp<u.max*.95){u.sk='clone';u.ccd=13}
-   else if(bd<85)u.sk='swing';
-   else if(bd<430&&R()<.55)u.sk='extend';
-   else if(!u.cl&&R()<.4){u.sk='pillar';u.px=tg.x;u.py=tg.y;try{heroWarn(u.px,u.py,95,.9,'#ffcf3a')}catch(e){}}
-   else{u.sk='cloud';u.ca=to;u.tx=tg.x;u.ty=tg.y}
-   if(u.sk!=='swing'||bd<85)u.cd=u.cl?1.6:1.1;else u.cd=.4}
+   if(!u.cl&&u.ccd<=0&&u.hp<u.max*.95){u.ws='clone';u.ccd=13}
+   else if(bd<85)u.ws='swing';
+   else if(bd<430&&R()<.55)u.ws='extend';
+   else if(!u.cl&&R()<.4){u.ws='pillar';u.px=tg.x;u.py=tg.y;try{heroWarn(u.px,u.py,95,.9,'#ffcf3a')}catch(e){}}
+   else{u.ws='cloud';u.ca=to;u.tx=tg.x;u.ty=tg.y}
+   if(u.ws!=='swing'||bd<85)u.cd=u.cl?1.6:1.1;else u.cd=.4}
   return}
  u.skT+=dt;const t=u.skT;
- if(u.sk==='swing'){if(t>=.4&&!u.done){u.done=1;for(const e of near(u.x,u.y,88))hit(e,50);try{heroRing(u.x,u.y,88,'#ffcf3a')}catch(e){}snd(300)}if(t>.7)u.sk=null}
- else if(u.sk==='extend'){if(t<.25)u.a=wgTurn(u.a,to,dt*10);if(t>=.25&&!u.done){u.done=1;const L=460,ca=Math.cos(u.a),sa=Math.sin(u.a);for(const e of en){if(e.dead||e.hp<=0)continue;const dx=e.x-u.x,dy=e.y-u.y,along=dx*ca+dy*sa,side=Math.abs(-dx*sa+dy*ca);if(along>0&&along<L&&side<30)hit(e,50)}try{heroSpark(u.x+ca*L,u.y+sa*L,groundY(u.x,u.y)+20,'#ffcf3a',10,90)}catch(e){}snd(520,.25)}if(t>.8)u.sk=null}
- else if(u.sk==='pillar'){if(t>=.9&&!u.done){u.done=1;wkPillar(u.px,u.py);for(const e of near(u.px,u.py,95))hit(e,50);snd(110,.4)}if(t>1.3)u.sk=null}
- else if(u.sk==='clone'){if(t>=.45&&!u.done){u.done=1;try{heroSpark(u.x,u.y,groundY(u.x,u.y)+34,'#ffe7a0',24,120)}catch(e){}for(let i=0;i<3;i++){const a=u.a+(i-1)*1.4+Math.PI*.5*(i===1?2:0);mkClone(u,u.x+Math.cos(a)*45,u.y+Math.sin(a)*45)}snd(880,.2);snd(1100,.2)}if(t>.9)u.sk=null}
- else if(u.sk==='cloud'){if(t<.3)u.h=t/.3*70;else if(t<1){u.h=70;const d=Math.hypot(u.tx-u.x,u.ty-u.y);if(d>10)go(Math.atan2(u.ty-u.y,u.tx-u.x),Math.min(700,d/Math.max(.05,1-t)));u.a=Math.atan2(u.ty-u.y,u.tx-u.x)}
-  else{u.h=Math.max(0,70-(t-1)*700);if(u.h<=0&&!u.done){u.done=1;for(const e of near(u.x,u.y,90))hit(e,50);try{heroRing(u.x,u.y,90,'#fff6d8');heroSpark(u.x,u.y,groundY(u.x,u.y)+4,'#ffe7a0',16,130);if(Math.hypot(me.x-u.x,me.y-u.y)<500)camShake(.5)}catch(e){}snd(160,.3)}if(t>1.3){u.h=0;u.sk=null}}}}
+ if(u.ws==='swing'){if(t>=.4&&!u.done){u.done=1;for(const e of near(u.x,u.y,88))hit(e,50);try{heroRing(u.x,u.y,88,'#ffcf3a')}catch(e){}snd(300)}if(t>.7)u.ws=null}
+ else if(u.ws==='extend'){if(t<.25)u.a=wgTurn(u.a,to,dt*10);if(t>=.25&&!u.done){u.done=1;const L=460,ca=Math.cos(u.a),sa=Math.sin(u.a);for(const e of en){if(e.dead||e.hp<=0)continue;const dx=e.x-u.x,dy=e.y-u.y,along=dx*ca+dy*sa,side=Math.abs(-dx*sa+dy*ca);if(along>0&&along<L&&side<30)hit(e,50)}try{heroSpark(u.x+ca*L,u.y+sa*L,groundY(u.x,u.y)+20,'#ffcf3a',10,90)}catch(e){}snd(520,.25)}if(t>.8)u.ws=null}
+ else if(u.ws==='pillar'){if(t>=.9&&!u.done){u.done=1;wkPillar(u.px,u.py);for(const e of near(u.px,u.py,95))hit(e,50);snd(110,.4)}if(t>1.3)u.ws=null}
+ else if(u.ws==='clone'){if(t>=.45&&!u.done){u.done=1;try{heroSpark(u.x,u.y,groundY(u.x,u.y)+34,'#ffe7a0',24,120)}catch(e){}for(let i=0;i<3;i++){const a=u.a+(i-1)*1.4+Math.PI*.5*(i===1?2:0);mkClone(u,u.x+Math.cos(a)*45,u.y+Math.sin(a)*45)}snd(880,.2);snd(1100,.2)}if(t>.9)u.ws=null}
+ else if(u.ws==='cloud'){if(t<.3)u.h=t/.3*70;else if(t<1){u.h=70;const d=Math.hypot(u.tx-u.x,u.ty-u.y);if(d>10)go(Math.atan2(u.ty-u.y,u.tx-u.x),Math.min(700,d/Math.max(.05,1-t)));u.a=Math.atan2(u.ty-u.y,u.tx-u.x)}
+  else{u.h=Math.max(0,70-(t-1)*700);if(u.h<=0&&!u.done){u.done=1;for(const e of near(u.x,u.y,90))hit(e,50);try{heroRing(u.x,u.y,90,'#fff6d8');heroSpark(u.x,u.y,groundY(u.x,u.y)+4,'#ffe7a0',16,130);if(Math.hypot(me.x-u.x,me.y-u.y)<500)camShake(.5)}catch(e){}snd(160,.3)}if(t>1.3){u.h=0;u.ws=null}}}}
 // 하늘에서 떨어지는 거대 여의봉
 function wkPillar(x,y){const gy=groundY(x,y),g=new V.Group(),rod=new V.Mesh(new V.CylinderGeometry(7,7,320,12),new V.MeshStandardMaterial({color:'#c62828',emissive:'#5a0000'}));g.add(rod);for(const yy of[-160,160])g.add(new V.Mesh(new V.CylinderGeometry(9,9,16,12),new V.MeshStandardMaterial({color:'#ffcf3a',metalness:.8,roughness:.3,emissive:'#5a3a00'})).translateY(yy));
  g.position.set(x,gy+160,y);try{heroAdd(g,.9,(m,k)=>{m.position.y=gy+160-(k<.15?0:0)+(1-Math.min(1,k*4))*400;m.traverse(o=>{if(o.material)o.material.opacity=k<.7?1:1-(k-.7)/.3})});heroRing(x,y,100,'#ffcf3a');heroSpark(x,y,gy+6,'#ffcf3a',22,170);camShake(Math.hypot(me.x-x,me.y-y)<600?.7:.1)}catch(e){}}
@@ -6409,7 +6409,7 @@ function wkInit(){if(WK)return WK;const H=wkHome(),o=wkMk(false);o.visible=false
  const R0=new V.Group();R0.position.set(H.x,groundY(H.x,H.y),H.y);const rm=wkMat('#8a8070',{roughness:1});for(let i=0;i<9;i++){const a=i/9*6.283,r=60+R()*40,s=25+R()*30;const m=add(R0,new V.DodecahedronGeometry(s,0),rm,Math.cos(a)*r,s*.4,Math.sin(a)*r);m.rotation.set(R(),R(),R())}
  const pk=add(R0,new V.DodecahedronGeometry(38,0),rm,0,18,0);pk.scale.set(1,.6,1);R0.traverse(o=>{o.__nm=true});R0.visible=false;sc.add(R0);WK.rock=R0;return WK}
 function wkClear(){const W=WK;if(!W)return;for(const c of W.clones){sc.remove(c.o)}W.clones=[]}
-function wkReset(){const W=WK;if(!W)return;wkClear();const H=wkHome();Object.assign(W,{x:H.x,y:H.y,a:0,h:0,hp:W.max,cd:1,ccd:4,sk:null,st:'wait',t:0,dead:false});W.o.userData.fall=0}
+function wkReset(){const W=WK;if(!W)return;wkClear();const H=wkHome();Object.assign(W,{x:H.x,y:H.y,a:0,h:0,hp:W.max,cd:1,ccd:4,ws:null,st:'wait',t:0,dead:false});W.o.userData.fall=0}
 function wkBar(){const W=WK;let d=$('wkBar');const on=W&&mode&&W.st==='fight'&&me;if(!on){if(d)d.hidden=true;return}
  if(!d){d=document.createElement('div');d.id='wkBar';d.style.cssText='position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:21;width:min(600px,86vw);pointer-events:none;font:900 16px system-ui;color:#fff;text-align:center;text-shadow:0 2px 4px #000';d.innerHTML='<div></div><div style="height:18px;background:#000a;border:3px solid #ffcf3a;border-radius:10px;overflow:hidden;margin-top:4px;box-shadow:0 0 12px #a0620e"><i style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#c62828,#ffcf3a);transition:width .15s"></i></div>';document.body.appendChild(d)}
  d.hidden=false;d.querySelector('i').style.width=Math.max(0,W.hp/W.max*100)+'%';const n=W.clones.filter(c=>!c.dead).length;d.firstChild.textContent=`🐒 몽키킹 손오공  ${Math.ceil(Math.max(0,W.hp))} / ${W.max}${n?` · 분신 ${n}마리`:''}`}
@@ -6417,18 +6417,18 @@ function wkStep(dt){if(!me||typeof SFR==='undefined')return;const W=wkInit(),H=w
  W.rock.visible=on&&dh<5000;if(!on||dh>5000){W.o.visible=false;if(W.st==='fight')wkReset();for(const c of W.clones)c.o.visible=false;wkBar();return}
  if(!HERO.on&&!SIM.on)try{heroFx(dt)}catch(e){}
  W.t+=dt;
- if(W.st==='wait'){W.o.visible=dh<2500;W.x=H.x;W.y=H.y;W.mv=0;W.sk=null;W.a=Math.atan2(me.y-W.y,me.x-W.x);W.h=0;wkPose(W.o,W,dt);W.o.position.y=groundY(H.x,H.y)+28;
+ if(W.st==='wait'){W.o.visible=dh<2500;W.x=H.x;W.y=H.y;W.mv=0;W.ws=null;W.a=Math.atan2(me.y-W.y,me.x-W.x);W.h=0;wkPose(W.o,W,dt);W.o.position.y=groundY(H.x,H.y)+28;
   if(me.hp>0&&dh<800){W.st='fight';W.t=0;W.cd=1.2;banner('🐒 몽키킹 손오공이 나타났어요! 체력 2000 · 공격력 50 · 분신술을 조심해요','#ffcf3a');try{tone(660,.1,.15);tone(990,.12,.2,.12);heroSpark(W.x,W.y,groundY(W.x,W.y)+40,'#ffcf3a',24,140)}catch(e){}}}
  else if(W.st==='fight'){
   if(me.hp<=0||dh>1800){W.lost=(W.lost||0)+dt;if(W.lost>5){W.lost=0;wkReset();banner('🐒 몽키킹이 근두운을 타고 바위 언덕으로 돌아갔어요','#ffcf3a');return}}else W.lost=0;
   const keep=(x,y)=>Math.hypot(x-H.x,y-H.y)<2000;const hit=(t,d)=>{if(t===me){hurt(me,d);me.msg='🐒 몽키킹의 여의봉에 맞았어요! (-'+d+')';me.msgT=T;try{camShake(.4)}catch(e){}}};
-  const mkC=(u,x,y)=>{if(W.clones.filter(c=>!c.dead).length>=4)return;const o=wkMk(true);sc.add(o);W.clones.push({o,x,y,a:u.a,h:0,hp:200,max:200,cd:.6+R(),cl:1,life:15,sk:null})};
+  const mkC=(u,x,y)=>{if(W.clones.filter(c=>!c.dead).length>=4)return;const o=wkMk(true);sc.add(o);W.clones.push({o,x,y,a:u.a,h:0,hp:200,max:200,cd:.6+R(),cl:1,life:15,ws:null})};
   wkAI(W,dt,[me],hit,mkC,keep);for(const c of W.clones){wkAI(c,dt,[me],hit,mkC,keep);wkPose(c.o,c,dt)}
   W.clones=W.clones.filter(c=>{if(c.dead&&(c.o.userData.fall||0)>.1||c.dead&&!c.o.visible){sc.remove(c.o);c.o.traverse(q=>{q.geometry?.dispose();q.material?.dispose?.()});return false}return true});wkPose(W.o,W,dt)}
  else if(W.st==='dead'){wkPose(W.o,W,dt);if(W.t>3)W.o.visible=false;if(W.t>120)wkReset()}
  wkBar()}
 function wkDmg(u,d){if(u.dead)return;u.hp-=d;try{puffs.push({x:u.x,y:u.y,t:.2,r:10,z:groundY(u.x,u.y)+(u.h||0)+20})}catch(e){}if(u.hp<=0){u.hp=0;u.dead=true;
-  if(u===WK){WK.st='dead';WK.t=0;WK.sk=null;WK.h=0;for(const c of WK.clones)c.dead=true;banner('🏆 몽키킹 손오공을 이겼어요! 💰 +50,000원','#ffcf3a');C.money+=50000;try{save()}catch(e){}for(const[f,dl]of[[523,0],[659,.15],[784,.3],[1046,.45]])tone(f,.14,.3,dl)}}}
+  if(u===WK){WK.st='dead';WK.t=0;WK.ws=null;WK.h=0;for(const c of WK.clones)c.dead=true;banner('🏆 몽키킹 손오공을 이겼어요! 💰 +50,000원','#ffcf3a');C.money+=50000;try{save()}catch(e){}for(const[f,dl]of[[523,0],[659,.15],[784,.3],[1046,.45]])tone(f,.14,.3,dl)}}}
 function wkShotHit(s){const W=WK;if(!W||W.st!=='fight'||s.k==='bb')return false;for(const u of[W,...W.clones]){if(u.dead)continue;const z=groundY(u.x,u.y)+(u.h||0);if(Math.abs((s.z||0)-z)<60&&(u.x-s.x)**2+(u.y-s.y)**2<22*22){wkDmg(u,s.d);return true}}return false}
 function wkBlast(b,r,d){const W=WK;if(!W||W.st!=='fight')return;for(const u of[W,...W.clones])if(!u.dead&&Math.hypot(u.x-b.x,u.y-b.y)<r)wkDmg(u,d)}
 // ---------- 전쟁 시뮬레이터 ----------
