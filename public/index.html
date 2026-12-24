@@ -8928,8 +8928,16 @@ function tone(freq,vol,dur,delay=0,type='triangle'){if(!ac||mute)return;const o=
 setInterval(()=>{try{bgmTick()}catch(e){}},125);
 addEventListener('pointerdown',audio);addEventListener('keydown',audio);
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
-function upg(){try{k2Apply()}catch(e){}menu(`<h2>보유 돈 ${C.money}원</h2>`+Object.keys(GUNS).filter(k=>k!=='c'||gwBuilt()).map(k=>{const l=C.up[k]||0,c=200*(l+1);return`<button onclick="buy('${k}')" ${C.money<c?'disabled':''}>${GUNS[k][0]} Lv${l} ${'→ '+c+'원'}</button>`}).join('')+'<button onclick="gskMenu()" style="background:#7b1fa2;color:#fff">🎨 총 스킨</button><p>레벨마다 피해량 +10% (AI 대전 적용)<br>적 처치 100원, 2분 클리어 500원</p><button onclick="home()">뒤로</button>')}
-function buy(k){const l=C.up[k]||0,c=200*(l+1);if(C.money<c)return;C.money-=c;C.up[k]=l+1;save();tone(880,.15,.2);if(k==='k'){const t=k2Tier();if(t&&l+1===t[0]){banner(`✨ K2가 ${t[1]}(으)로 변신했어요!`,t[3]==='rainbow'?'#ff8af0':t[3]);for(const[f,dl]of[[523,0],[659,.1],[784,.2],[1046,.3],[1318,.4]])tone(f,.12,.25,dl)}}upg()}
+function upg(){try{k2Apply()}catch(e){}upStop();menu(`<h2 id="upM">보유 돈 ${C.money}원</h2><p style="margin:0">👆 꾹 누르고 있으면 계속 레벨업돼요</p>`+Object.keys(GUNS).filter(k=>k!=='c'||gwBuilt()).map(k=>`<button data-up="${k}" onclick="upBuy1('${k}')" onpointerdown="upHold(event,'${k}')" oncontextmenu="return false" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y" ${C.money<200*((C.up[k]||0)+1)?'disabled':''}>${upTx(k)}</button>`).join('')+'<button onclick="gskMenu()" style="background:#7b1fa2;color:#fff">🎨 총 스킨</button><p>레벨마다 피해량 +10% (AI 대전 적용)<br>적 처치 100원, 2분 클리어 500원</p><button onclick="home()">뒤로</button>')}
+function buy(k){const l=C.up[k]||0,c=200*(l+1);if(C.money<c)return;C.money-=c;C.up[k]=l+1;save();tone(880,.15,.2);if(k==='k'){const t=k2Tier();if(t&&l+1===t[0]){banner(`✨ K2가 ${t[1]}(으)로 변신했어요!`,t[3]==='rainbow'?'#ff8af0':t[3]);for(const[f,dl]of[[523,0],[659,.1],[784,.2],[1046,.3],[1318,.4]])tone(f,.12,.25,dl)}}upRef()}
+// 꾹 누르면 계속 레벨업: 0.4초 누르면 시작하고, 오래 누를수록 빨라져요. 손을 떼거나 돈이 모자라면 멈춰요
+const UPH={t:0,n:0};
+function upTx(k){const l=C.up[k]||0;return`${GUNS[k][0]} Lv${l} → ${200*(l+1)}원`}
+function upRef(){const m=$('upM');if(!m)return upg();m.textContent=`보유 돈 ${C.money}원`;for(const b of document.querySelectorAll('#menu [data-up]')){const k=b.dataset.up;b.textContent=upTx(k);b.disabled=C.money<200*((C.up[k]||0)+1)}}
+function upStop(){clearTimeout(UPH.t);UPH.t=0}
+function upBuy1(k){if(UPH.n){UPH.n=0;return}buy(k)}
+function upHold(e,k){if(e.button)return;upStop();UPH.n=0;const go=()=>{UPH.t=0;if($('menu').hidden||!$('upM')||C.money<200*((C.up[k]||0)+1))return;UPH.n++;buy(k);UPH.t=setTimeout(go,Math.max(45,170-UPH.n*8))};UPH.t=setTimeout(go,400)}
+for(const n of['pointerup','pointercancel','blur'])addEventListener(n,upStop,true);
 const LOOK={face:['표정',{calm:'무표정',smile:'웃음',angry:'화남',wow:'놀람',wink:'윙크'}],hat:['모자',{helmet:'헬멧',cap:'야구모자',crown:'왕관',none:'없음'}],item:['악세사리',{none:'없음',glasses:'선글라스',mask:'마스크',bag:'배낭'}],skin:['피부색',{'#f0c8a0':'밝은색','#b98a68':'중간색','#7a5038':'어두운색'}],hair:['머리색',{'#2a1d15':'검은색','#5a3a22':'갈색','#a87a42':'밝은 갈색','#d8b878':'금발','#8a8a8a':'회색'}],eye:['눈색',{'#4a2e1c':'갈색','#1f1a16':'검정','#2f5f8a':'파랑','#3f6b3a':'초록'}],cloth:['옷 색',{'#59603f':'국방색','#33567a':'파랑','#8a3b3b':'빨강','#d9d4c5':'흰색','#2b2b2e':'검정','#c96f9a':'분홍'}]};
 const fixLook=l=>Object.fromEntries(Object.entries(LOOK).map(([k,[,o]])=>[k,o[l?.[k]]?l[k]:Object.keys(o)[0]]));
 const randomLook=()=>Object.fromEntries(Object.entries(LOOK).map(([k,[,o]])=>{const a=Object.keys(o);return[k,a[R()*a.length|0]]}));
