@@ -235,9 +235,9 @@ function step(dt){
  let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0);
  if(move){dx=(move.x-move.ox)/40;dy=(move.y-move.oy)/40}
  if(me.veh?.my&&myAP){if(dx||dy){myAP=null;me.msg='🤖 자율주행을 껐어요';me.msgT=T;bar()}else{const r=myvAuto(dt);if(r)dy=-r}}
- if(me.ride||me.downT||me.trap||(me.veh&&explore&&(DIS.k==='quake'||DIS.k==='sink')))dx=dy=0;
+ if(me.ride||me.downT||me.trap||me.kx||(me.veh&&explore&&(DIS.k==='quake'||DIS.k==='sink')))dx=dy=0;
  const l=Math.max(1,Math.hypot(dx,dy)),F=-dy/l*150*me.spd*sp*dt*(cyber?cySpd():1),S=dx/l*150*me.spd*sp*dt*(cyber?cySpd():1),Cs=Math.cos(me.a),N=Math.sin(me.a);
- me.x+=Cs*F-N*S;me.y+=N*F+Cs*S;if(!jet&&!me.ride&&!(v?.my&&me.z>40)&&!(typeof NS!=='undefined'&&NS.fly&&me.z>60))solid(me);
+ me.x+=Cs*F-N*S;me.y+=N*F+Cs*S;chFly(dt);if(!jet&&!me.ride&&!(v?.my&&me.z>40)&&!(typeof NS!=='undefined'&&NS.fly&&me.z>60))solid(me);
  if(v){park(v,me.x,me.y,me.a,true,v.my?me.z-12:jet?me.z:0);if(jet&&!v.my&&me.fuel<=0)ride()}
  parkStep(dt);wpStep(dt);aqStep(dt);myvStep(dt);hotelStep(dt);eifStep(dt);fallStep(dt);bubStep(dt);jpStep(dt);trampStep(dt);worldStep(dt);magStep(dt);chgStep(dt);shrStep(dt);brStep(dt);colStep(dt);musStep(dt);hupStep(dt);tbStep(dt);gemStep(dt);villStep(dt);sho2Step(dt);bmStep(dt);snkStep(dt);cineStep(dt);bldStep(dt);hflStep(dt);pooStep(dt);spStep(dt);humStep(dt);skyStep(dt);drgStep(dt);ftxStep(dt);fbDraw();perfStep(dt);if(C.ls&&!me.guns.includes('ls')){me.guns.push('ls');me.mag.ls=999}
  const size=me.gun?GUNS[me.gun][7]||50:0,mg=me.gun?(me.mag[me.gun]??=size):0;
@@ -247,7 +247,7 @@ function step(dt){
  keys.r=0;
  if(car&&(fire||keys.f)&&me.cd<=0){me.cd=.7;if(era==='mid'){tone(700,.2,.3,0,'sawtooth');tone(520,.18,.4,.25,'sawtooth')}else{tone(415,.22,.18,0,'square');tone(330,.22,.18,.2,'square')}}
  else if(me.veh&&!me.veh.liner&&(fire||keys.f)&&me.cd<=0){me.cd=jet?1:1.5;cannon(jet)}
- if(car){const spd=Math.hypot(F,S)/Math.max(dt,1e-3);v.spd=spd;if(spd>80)for(const f of foes)if(!f.dead&&Math.abs((f.z||0))<20&&dist(f,me)<32&&(f.ro||0)<T){f.ro=T+1;hurt(f,40);tone(90,.3,.2,0,'sawtooth')}}
+ if(car){const spd=Math.hypot(F,S)/Math.max(dt,1e-3);v.spd=spd;if(spd>80)for(const f of foes)if(!f.dead&&Math.abs((f.z||0))<20&&dist(f,me)<32&&(f.ro||0)<T){f.ro=T+1;hurt(f,40);if(mode==='ai'&&!f.mate){const W=(Cs*F-N*S)/Math.max(dt,1e-3),Q=(N*F+Cs*S)/Math.max(dt,1e-3);CHF.push({f,vx:W*1.3,vy:Q*1.3,t:.6})}tone(90,.3,.2,0,'sawtooth')}}
  me.cd-=dt;if((fire||keys.f)&&me.out&&!me.veh&&me.cd<=0&&me.rl<=0&&me.mag[me.gun]>0){if(!GUNS[me.gun][9]&&!(cyber&&T<cyOverT))me.mag[me.gun]--;me.cd=GUNS[me.gun][2]*(cyber?cyRate():1);shoot(me,me.gun,true);send({k:'b',w:me.gun==='c'?'r':me.gun,x:me.x|0,y:me.y|0,z:me.z|0,a:+me.a.toFixed(2)})}
  if(!me.veh)for(const L of loot)if(!L.taken&&Math.abs((L.z||0)-me.z)<20&&dist(L,me)<22)takeLoot(L);
  for(const c of crates){c.t-=dt;if(c.t<=0&&dist(c,me)<30){c.t=25;me.mat+=10;me.res+=50;me.steak=(me.steak||0)+1;me.msg='🥩 스테이크 획득!';me.msgT=T;tone(660,.15,.12);tone(990,.15,.18,.09);bar()}}
@@ -3255,7 +3255,7 @@ function camFx(dt){if(!me||!mode)return;const C2=CAMFX,d=Math.min(dt,.05);
  if(C2.pa==null){C2.pa=me.a;C2.pp=me.p||0}let da=me.a-C2.pa;da=Math.atan2(Math.sin(da),Math.cos(da));const dp=(me.p||0)-C2.pp;C2.pa=me.a;C2.pp=me.p||0;
  C2.sx+=(Math.max(-1.6,Math.min(1.6,da*18))-C2.sx)*Math.min(1,d*9);C2.sy+=(Math.max(-1.2,Math.min(1.2,-dp*14))-C2.sy)*Math.min(1,d*9);
  const s=C2.sh*C2.sh,tt=performance.now()/1000;cam.position.y+=C2.dip*1+Math.sin(tt*47)*s*1.1;cam.position.x+=Math.sin(tt*53+1)*s*1.1;
- cam.rotation.x+=C2.rp*.012+Math.sin(tt*41)*s*.02;cam.rotation.z+=C2.ro*.01+Math.sin(tt*37+2)*s*.025-C2.sx*.006}
+ cam.rotation.x+=C2.rp*.012+Math.sin(tt*41)*s*.02;cam.rotation.z+=C2.ro*.01+Math.sin(tt*37+2)*s*.025-C2.sx*.006;chCam(d)}
 function gunSway(u){u.position.x-=CAMFX.sx*.5;u.position.y+=CAMFX.sy*.4-CAMFX.dip*.25;u.rotation.y+=CAMFX.sx*.05;u.rotation.x+=CAMFX.sy*.04}
 // 총알 자국: 벽에 맞은 자리에 구멍이 남고, 먼지·불똥이 튀어요
 function holeTex(){if(HOLET)return HOLET;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
@@ -5506,7 +5506,7 @@ function tpvBody(dt){const on=tpvActive();if(!on){if(TPV.body)TPV.body.visible=f
  const milA=milParts(),hb=HERO.on?HERO.h:'',lk=JSON.stringify(C.look||{})+milA+era+hb+(typeof NS!=='undefined'&&NS.on?'ns':'');if(!TPV.body||TPV.lk!==lk){if(TPV.body)sc.remove(TPV.body);const f={look:milA===7?milLook(C.look):{...(C.look||{})}};TPV.body=hb?heroBody({hero:hb,look:{...(C.look||{})}}):milA?milKit(soldier(f),'a',milA):soldier(f);if(typeof NS!=='undefined'&&NS.on)nsSkin(TPV.body);TPV.body.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(TPV.body);TPV.lk=lk;TPV.look=f.look}
  const o=TPV.body,m=TPV.px==null?0:Math.hypot(me.x-TPV.px,me.y-TPV.py);TPV.px=me.x;TPV.py=me.y;let gz=0;try{gz=groundAt(me,me.z)}catch(e){}
  const ha=me.hp<=0?humDeath(o,(o.userData.fall=(o.userData.fall||0)+dt)):humAnim(o,m/Math.max(.008,dt),{air:(me.z||0)>gz+4,hp:me.hp});if(me.hp>0)o.userData.fall=0;
- o.visible=true;o.position.set(me.x,(me.z||0)+ha.bob,me.y);o.rotation.set(0,-me.a,-(ha.lean||0));
+ o.visible=true;o.position.set(me.x,(me.z||0)+ha.bob,me.y);o.rotation.set(0,-me.a,-(ha.lean||0));if(me.kx&&!me.kl){const v=Math.hypot(me.kx,me.ky)||1,q=chQ.setFromAxisAngle(chA.set(me.ky/v,0,-me.kx/v),Math.min(1,(T-me.k0)/1.15)*6.283);o.quaternion.premultiply(q);chA.set(0,26,0).applyQuaternion(q);o.position.x-=chA.x;o.position.y+=26-chA.y;o.position.z-=chA.z}
  const arm=!!(me.out&&me.gun);if(o.arm)o.arm.visible=arm;if(o.idle)o.idle.visible=!arm;if(o.rifle)o.rifle.visible=era!=='mid';if(o.blade)o.blade.visible=era==='mid';
  try{humFace(o,TPV.look,ha,me.hp<=0?'dead':T-me.hurtAt<.8?'wow':T-me.killAt<1.5?'smile':(C.look||{}).face)}catch(e){}}
 function tpvCam(){tpvInit();TPV.bt.style.display=mode&&me&&!me.veh?'':'none';if(!tpvActive())return;
@@ -8747,6 +8747,20 @@ function drawMap(c,S,cx,cy,W,round){const x=c.getContext('2d'),k=S/2/W,q2=round?
  x.translate(X(me.x),Y(me.y));x.scale(q2,q2);x.rotate(me.a+Math.PI/2);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(0,-11);x.lineTo(8,8);x.lineTo(0,4);x.lineTo(-8,8);x.closePath();x.fill();x.stroke();x.restore();
  x.strokeStyle='#fffc';x.lineWidth=4;x.beginPath();if(round)x.arc(S/2,S/2,S/2-2,0,7);else x.rect(2,2,S-4,S-4);x.stroke();x.fillStyle='#fff';x.font=`bold ${round?22:34}px system-ui`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText('N',S/2,round?24:40)}
 // ===== 탐험 모드: 시민과 자동차 =====
+// 🚗💥 차에 치이면 차가 가던 쪽으로 붕 날아가요. 운전자는 걸어 다니는 나를 늦게 봐서 빵빵만 울려요 (차가 서 있거나 내가 막 치였으면 기다려 줘요)
+const CHF=[],chQ=new V.Quaternion(),chA=new V.Vector3();
+function chLate(c){return!me.veh&&!me.ride&&c.v>22&&!(me.chT>T)&&!me.trap}
+function chHonk(c,al,lt,HL){if(al>HL&&al<HL+110&&Math.abs(lt)<20&&c.v>22&&!(c.hk>T)&&!(me.chT>T)){c.hk=T+3;if(c.md){tone(700,.2,.3,0,'sawtooth');tone(520,.18,.4,.25,'sawtooth')}else for(const d of[0,.24]){tone(c.bus?277:415,.2,.18,d,'square');tone(c.bus?220:330,.2,.18,d,'square')}}}
+function carHitMe(c,hx,hy,lt,HL){const p=Math.max(130,Math.min(300,c.v*2.3))*(c.bus?1.35:1),q=(lt<0?-1:1)*p*.12;me.kx=hx*p-hy*q;me.ky=hy*p+hx*q;me.vz=c.bus?135:112;me.z=Math.max(me.z||0,1);me.chT=T+5;me.k0=T;me.kl=0;me.ks=(-Math.sin(me.a)*hx+Math.cos(me.a)*hy)<0?-1:1;
+ me.x=c.x+hx*(HL+1)-hy*lt;me.y=c.y+hy*(HL+1)+hx*lt;c.v*=.35;hurt(me,Math.min(c.bus?40:25,Math.max(0,me.hp-1)));me.msg=c.md?'🐎 으악! 말에 치였어요!':c.bus?'🚌 으악! 버스에 치여서 날아가요!':'🚗 으악! 차에 치여서 날아가요!';me.msgT=T;
+ try{camShake(1)}catch(e){}nz(.22,.6,'lowpass',420,1);tone(70,.35,.5,0,'sawtooth');tone(900,.35,.1,.05,'sine')}
+function chFly(dt){for(let i=CHF.length;i--;){const k=CHF[i];k.t-=dt;if(k.t<=0||k.f.dead){CHF.splice(i,1);continue}k.f.x+=k.vx*dt;k.f.y+=k.vy*dt;solid(k.f)}
+ if(!me.kx)return;if(me.veh||me.ride||me.hp<=0){me.kx=me.ky=me.kl=0;return}
+ const L=Math.hypot(me.kx,me.ky)*dt,n=Math.max(1,Math.ceil(L/7)),sx=me.kx*dt/n,sy=me.ky*dt/n;
+ for(let i=0;i<n;i++){me.x+=sx;me.y+=sy;const x=me.x,y=me.y;solid(me);if(Math.hypot(me.x-x,me.y-y)>3.5){me.kx*=-.3;me.ky*=-.3;try{camShake(.6)}catch(e){}nz(.16,.3,'lowpass',300,1);break}}
+ if(me.vz===0){if(!me.kl){me.kl=1;try{camShake(.7)}catch(e){}nz(.2,.4,'lowpass',260,1);puffs.push({x:me.x,y:me.y,t:.6,r:34})}const k=Math.pow(.02,dt);me.kx*=k;me.ky*=k;if(Math.hypot(me.kx,me.ky)<14){me.kx=me.ky=0;me.kl=0;me.chT=T+3}}}
+// 날아가는 동안 화면이 기울고, 등 뒤 시점에서는 몸이 빙글 돌아요
+let chR=0;function chCam(d){const up=me.kx&&!me.kl;chR+=((up?me.ks*.5:0)-chR)*Math.min(1,d*(up?6:4));if(Math.abs(chR)>.003)cam.rotation.z+=chR}
 const SEA={spring:'🌸 봄',summer:'☀️ 여름',autumn:'🍁 가을',winter:'❄️ 겨울'};
 function exploreStart(){const md=era==='mid',CL=md?['#7a5a3a','#5d6b3a','#8a3b3b','#4a4f6b','#a08a62','#6b4a6b']:['#2f6fb5','#c0392b','#e8e2d0','#2b2b2e','#27ae60','#c96f9a','#e67e22','#7f8c8d'],PN=md?['#4a3a2a','#3a3a30','#5a4632']:['#2b3a55','#1f1f22','#6b6b6b','#8a7a5a'];
  const paths=[{r:RD.ri+RD.wi+RD.sw/2,n:4},{r:RD.ro-RD.wo-RD.so/2,n:7},{r:RD.ro+RD.wo+RD.so/2-3.5,n:7}];
@@ -8764,10 +8778,10 @@ function exploreStep(dt){for(const f of cits){if(f.bub>T){f.mv=0;continue}if(akA
   else{const q=f.q,dx=q.x1-q.x0,dy=q.y1-q.y0,nx=-dy/f.L,ny=dx/f.L;f.x=q.x0+dx*f.t+nx*f.o;f.y=q.y0+dy*f.t+ny*f.o;if(f.mv||dt===0)f.a=Math.atan2(dy,dx)+(f.dir<0?Math.PI:0)}
   if(f.stop>0&&Math.hypot(f.x-me.x,f.y-me.y)<60)f.a=Math.atan2(me.y-f.y,me.x-f.x)}
  for(const c of ncars){if(c.fall!=null||c.vxT>T)continue;const ha=c.th+c.dir*Math.PI/2,hx=Math.cos(ha),hy=Math.sin(ha);let tv=disStopCar()?0:c.vm;
-  const ex=(c.bus?18:0);for(const o of[me,...ncars])if(o!==c&&!(o.vxT>T)){const ox=o.x-c.x,oy=o.y-c.y,al=ox*hx+oy*hy,lt=Math.abs(-ox*hy+oy*hx),eb=ex+(o.bus?22:0);if(al>0&&al<(o===me?75:62)+eb&&lt<(o===me?17:9)){tv=Math.min(tv,al<(o===me?40:48)+eb?0:c.vm*.35)}}
+  const ex=(c.bus?18:0);for(const o of[me,...ncars])if(o!==c&&!(o.vxT>T)&&!(o===me&&chLate(c))){const ox=o.x-c.x,oy=o.y-c.y,al=ox*hx+oy*hy,lt=Math.abs(-ox*hy+oy*hx),eb=ex+(o.bus?22:0);if(al>0&&al<(o===me?75:62)+eb&&lt<(o===me?17:9)){tv=Math.min(tv,al<(o===me?40:48)+eb?0:c.vm*.35)}}
   if(c.bus){if(c.wait>0){c.wait-=dt;tv=0}else for(const S of AIR.stops)if(S.ring&&Math.abs(Math.atan2(Math.sin(c.th-S.th),Math.cos(c.th-S.th)))<.006&&c.last!==S){c.last=S;c.wait=5;tv=0}}
   c.v+=Math.max(-160*dt,Math.min(50*dt,tv-c.v));c.th+=c.dir*c.v*dt/c.r;c.x=800+c.r*Math.cos(c.th);c.y=800+c.r*Math.sin(c.th);c.a=c.th+c.dir*Math.PI/2;c.sp+=c.v*dt/6;
-  if(!me.veh&&!(me.z>5)){const ox=me.x-c.x,oy=me.y-c.y,al=ox*hx+oy*hy,lt=-ox*hy+oy*hx;const HL=c.bus?47:31;if(Math.abs(al)<HL&&Math.abs(lt)<17){const s=lt<0?-1:1;me.x=c.x+hx*al-hy*17*s;me.y=c.y+hy*al+hx*17*s}}}}
+  if(!me.veh&&!(me.z>5)){const ox=me.x-c.x,oy=me.y-c.y,al=ox*hx+oy*hy,lt=-ox*hy+oy*hx;const HL=c.bus?47:31;chHonk(c,al,lt,HL);if(Math.abs(al)<HL&&Math.abs(lt)<17){if(al>-6&&c.v>22&&!me.kx&&!me.ride&&!(me.chT>T)){carHitMe(c,hx,hy,lt,HL);continue}const s=lt<0?-1:1;me.x=c.x+hx*al-hy*17*s;me.y=c.y+hy*al+hx*17*s}}}}
 function civ(u,f){u.__civ=1;const sh=M(f.look.cloth,{bumpMap:fabT(0),bumpScale:.24}),pn=M(f.pants,{bumpMap:fabT(1),bumpScale:.3});u.traverse(m=>{if(!m.material||!m.isMesh)return;if(m.material.__hip)m.material=pn;else if(m.material.map===camo)m.material=sh;else if(m.material.color&&m.material.color.getHexString()==='34382b')m.visible=false});for(const g of u.legs)g.traverse(m=>{if(m.material===sh)m.material=pn});u.arm.visible=false;u.idle.visible=true;return u}
 const citP=pool(f=>civ(soldier(f),f));
 function npcCar(c){const u=new V.Group();if(c.bus){const r=busModel(u,c.col);u.wh=r.wh;u.hl=r.hl;u.gl=[-8,8].map(z=>glow(u,'#fff2c0',30,47,10,z))}
