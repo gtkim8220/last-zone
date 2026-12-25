@@ -239,7 +239,7 @@ function step(dt){
  const l=Math.max(1,Math.hypot(dx,dy)),F=-dy/l*150*me.spd*sp*dt*(cyber?cySpd():1),S=dx/l*150*me.spd*sp*dt*(cyber?cySpd():1),Cs=Math.cos(me.a),N=Math.sin(me.a);
  me.x+=Cs*F-N*S;me.y+=N*F+Cs*S;chFly(dt);if(!jet&&!me.ride&&!(v?.my&&me.z>40)&&!(typeof NS!=='undefined'&&NS.fly&&me.z>60))solid(me);
  if(v){park(v,me.x,me.y,me.a,true,v.my?me.z-12:jet?me.z:0);if(jet&&!v.my&&me.fuel<=0)ride()}
- parkStep(dt);wpStep(dt);aqStep(dt);myvStep(dt);hotelStep(dt);eifStep(dt);fallStep(dt);bubStep(dt);jpStep(dt);trampStep(dt);worldStep(dt);magStep(dt);chgStep(dt);shrStep(dt);brStep(dt);hrStep(dt);asStep(dt);colStep(dt);musStep(dt);hupStep(dt);tbStep(dt);gemStep(dt);villStep(dt);sho2Step(dt);bmStep(dt);snkStep(dt);cineStep(dt);bldStep(dt);hflStep(dt);pooStep(dt);spStep(dt);humStep(dt);skyStep(dt);drgStep(dt);ftxStep(dt);fbDraw();perfStep(dt);if(C.ls&&!me.guns.includes('ls')){me.guns.push('ls');me.mag.ls=999}
+ parkStep(dt);wpStep(dt);aqStep(dt);myvStep(dt);hotelStep(dt);eifStep(dt);fallStep(dt);bubStep(dt);jpStep(dt);trampStep(dt);worldStep(dt);magStep(dt);chgStep(dt);shrStep(dt);brStep(dt);hrStep(dt);asStep(dt);gdStep(dt);colStep(dt);musStep(dt);hupStep(dt);tbStep(dt);gemStep(dt);villStep(dt);sho2Step(dt);bmStep(dt);snkStep(dt);cineStep(dt);bldStep(dt);hflStep(dt);pooStep(dt);spStep(dt);humStep(dt);skyStep(dt);drgStep(dt);ftxStep(dt);fbDraw();perfStep(dt);if(C.ls&&!me.guns.includes('ls')){me.guns.push('ls');me.mag.ls=999}
  const size=me.gun?GUNS[me.gun][7]||50:0,mg=me.gun?(me.mag[me.gun]??=size):0;
  if(GWRG&&me.gun==='c'&&me.guns.includes('c')&&(me.mag.c??size)<size){GWRA+=dt*size*.12;const n=Math.floor(GWRA);if(n>0){GWRA-=n;me.mag.c=Math.min(size,(me.mag.c??size)+n)}}
  if(me.rl>0){me.rl-=dt*(me.rk==='c'?GWQ:1);if(me.rl<=0){const n=Math.min(size-me.mag[me.rk],me.res);if(me.rk===me.gun){me.mag[me.gun]+=n;me.res-=n}}}
@@ -3111,12 +3111,37 @@ function mergeG(root,pre){root.updateMatrixWorld(true);const P=[],N=[],flip=pre.
 function handGeo(s,curl){const k=s+'_'+curl;if(HANDG[k])return HANDG[k];const mm=M('#fff'),g=handParts(curl,curl*.7,mm,mm);
  const m=new V.Matrix4().makeBasis(new V.Vector3(-s,0,0),new V.Vector3(0,0,s),new V.Vector3(0,1,0));if(s<0)m.multiply(new V.Matrix4().makeScale(-1,1,1));m.multiply(new V.Matrix4().makeScale(.36,.36,.36));
  return HANDG[k]=mergeG(g,m)}
+// ===== 🥇 레전더리 건틀릿: 사면 왼손이 황금이 돼요 (내 눈 시점 · 등 뒤 시점 · 친구 화면 모두) =====
+var GT={m:null,L:[],fist:null,geo:new WeakMap()};
+function gtOn(){try{return!!(C.look&&C.look.gt)}catch(e){return false}}
+function gtMat(){if(!GT.m){GT.m=new V.MeshStandardMaterial({color:'#ffc62e',metalness:.92,roughness:.24,emissive:'#6a3c00',emissiveIntensity:.35});GT.d=new V.MeshStandardMaterial({color:'#c98a12',metalness:.95,roughness:.34,emissive:'#3a2000',emissiveIntensity:.3})}return GT.m}
+function gtBuy(){if(C.gt)return false;C.gt=1;C.look.gt=1;banner('🥇 레전더리 건틀릿! 왼손이 황금으로 변했어요 · 🥇 돌진(Shift)을 마음껏 써요','#ffd23a');try{for(let i=0;i<6;i++)tone(520+i*170,.1,.35,i*.08,'triangle');heroSpark(me.x+Math.cos(me.a)*30,me.y+Math.sin(me.a)*30,groundY(me.x,me.y)+(me.z||0)+24,'#ffd23a',24,70);heroRing(me.x,me.y,60,'#ffd23a')}catch(e){}}
+function gtWear(){if(!C.gt)return;C.look.gt=C.look.gt?0:1;save();dress()}
+// 손등의 별 무늬
+function gtStar(){const s=new V.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.27:.62;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}const g=new V.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.04,bevelThickness:.05,bevelSegments:1});g.rotateX(-Math.PI/2);return g}
+// 내 눈에 보이는 왼손: 손 전체를 황금으로, 손목에는 장식
+function gtArm(inner){const g=new V.Group(),m=gtMat(),d=GT.d;const c=(a,b,l,z,mt)=>{const o=add(g,cyl(a,b,l,22),mt,0,-.05,z);o.rotation.x=Math.PI/2};c(1.62,1.12,2.9,2.7,m);for(const[r,z]of[[1.2,1.35],[1.42,2.6],[1.66,4.05]]){add(g,new V.TorusGeometry(r,.13,8,26),d,0,-.05,z)}
+ for(let i=0;i<3;i++){const p=add(g,box(1.5-i*.12,.16,.5),i%2?d:m,0,.62-i*.02,-2.1+i*.62);p.rotation.x=-.12}for(const[x,z]of[[-.78,-2.62],[-.26,-2.78],[.26,-2.7],[.74,-2.42]])add(g,ball(.36,10),d,x,.22,z).scale.set(1,.8,1.1);
+ add(g,gtStar(),d,0,.72,-1.2);g.visible=gtOn();inner.add(g);GT.L.push(g)}
+function gtFp(F){const on=gtOn(),m=gtMat();for(const g of GT.L)g.visible=on;if(on){F.skR.copy(m);F.nailR.copy(GT.d)}else{F.skR.copy(F.sk);F.nailR.copy(F.nail)}F.skR.needsUpdate=F.nailR.needsUpdate=true}
+// 총을 안 들었을 때도 황금 주먹이 보여요
+function gtFist(bob){const on=!!(mode&&me&&gtOn()&&(!me.out||!gtHas(me.gun)||GDS.t>0)&&!me.veh&&!HRON&&!AT.k&&!tpvActive()&&me.hp>0&&!(SIM.on&&!SIM.join));if(!GT.fist){if(!on)return;const a=fpArm(.95,.75,true),u=new V.Group();u.add(a);u.scale.setScalar(.62);cam.add(u);GT.fist=u;GT.a=a;for(const g of GT.L)g.visible=true}const u=GT.fist;u.visible=on;if(on){u.position.set(-3.7+bob*.35,-3.9+Math.abs(bob)*.3+Math.sin(T*1.7)*.08-fpDown*8,-9);GT.a.rotation.set(.62,-.3,.18,'YXZ');GDS.pw+=((GDS.t>0?1:0)-GDS.pw)*.6;if(GDS.pw>.02){const p=GDS.pw;u.position.x+=2.6*p;u.position.y+=1.7*p;u.position.z-=5*p;GT.a.rotation.x-=.45*p;if(GDS.t>0&&guns[me.gun]){guns[me.gun].visible=false;if(clip)clip.visible=false}}}}
+// 이 총을 들 때 왼손이 보이나요? (권총처럼 한 손으로 드는 무기는 빈 왼손을 따로 보여 줘요)
+function gtHas(k){const u=guns[k];if(!u)return false;if(u.__gtv==null)u.__gtv=GT.L.some(g=>{for(let p=g;p;p=p.parent)if(p===u)return true;return false});return u.__gtv}
+// 등 뒤 시점·친구 몸의 손목 장식
+function gtCuff(p,a,b){const m=gtMat(),A=new V.Vector3(...a),B=new V.Vector3(...b),k=(t,r0,r1)=>seg(p,A.clone().lerp(B,t[0]).toArray(),A.clone().lerp(B,t[1]).toArray(),r0,r1,m);k([.45,.95],1.32,.92);k([.42,.5],1.42,1.42)}
+// 진짜 같은 군인 모형: 왼손 뼈에 붙은 살만 황금으로
+function gtGeo(o){const g=o.geometry;if(GT.geo.has(g))return GT.geo.get(g);const si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!g.index||!si||!sw)return null;const hs=new Set();o.skeleton.bones.forEach((b,i)=>{for(let p=b;p;p=p.parent)if(/LeftHand$/.test(p.name)){hs.add(i);break}});const hd=new Uint8Array(si.count),W=['getX','getY','getZ','getW'];for(let i=0;i<si.count;i++){let h=0,t=0;for(const k of W){const w=sw[k](i);t+=w;if(hs.has(si[k](i)))h+=w}hd[i]=h>t*.45?1:0}
+ const gs=g.groups.length?g.groups:[{start:0,count:g.index.count,materialIndex:0}],out=[],H=[],R2=[];let mx=0;for(const q of gs){mx=Math.max(mx,q.materialIndex);const s=out.length;for(let i=q.start;i<q.start+q.count;i+=3){const a=g.index.getX(i),b=g.index.getX(i+1),c=g.index.getX(i+2);if(hd[a]+hd[b]+hd[c]>1)H.push(a,b,c);else out.push(a,b,c)}R2.push([s,out.length-s,q.materialIndex])}
+ let r=null;if(H.length){const n=new V.BufferGeometry();for(const k in g.attributes)n.setAttribute(k,g.attributes[k]);n.setIndex(out.concat(H));for(const q of R2)n.addGroup(...q);n.addGroup(out.length,H.length,mx+1);n.boundingSphere=g.boundingSphere;n.boundingBox=g.boundingBox;r={n,k:mx+1}}GT.geo.set(g,r);return r}
+function gtSkin(u){if(!u.__look||!u.__look.gt)return;if(!GT.sm){GT.sm=gtMat().clone();GT.sm.skinning=true}u.traverse(o=>{if(!o.isSkinnedMesh||o.__gt)return;const r=gtGeo(o);if(!r)return;o.__gt={g:o.geometry,m:o.material};const M2=Array.isArray(o.material)?o.material.slice():[o.material];M2[r.k]=GT.sm;o.geometry=r.n;o.material=M2})}
+function gtUn(o){if(o.__gt){o.geometry=o.__gt.g;o.material=o.__gt.m;o.__gt=null}}
 // ---------- 1인칭 손 (피부색·옷 색은 내 캐릭터를 따라가요) ----------
-function fpMats(){if(!FPM){FPM={sk:new V.MeshStandardMaterial({color:'#b98a68',roughness:.55}),nail:new V.MeshStandardMaterial({color:'#e8c4b8',roughness:.3}),cl:new V.MeshStandardMaterial({color:'#59603f',roughness:.85}),cuff:new V.MeshStandardMaterial({color:'#2a2d24',roughness:.9}),k:''}}
- let L={};try{L=C.look||{}}catch(e){}const tc=typeof rgTop==='function'?rgTop():'',ar=(()=>{try{return!!(C.wear&&C.wear[0]==='army')}catch(e){return false}})(),k=(L.skin||'')+(L.cloth||'')+tc+ar+(typeof NS!=='undefined'&&NS.on?'ns':'');if(k!==FPM.k){FPM.k=k;if(L.skin)FPM.sk.color.set(L.skin);if(ar){FPM.cl.map=milCamoT('wood');FPM.cl.color.set('#ffffff')}if(milParts()===7)FPM.sk.color.set('#2b2b27');else{FPM.cl.map=null;if(tc||L.cloth)FPM.cl.color.set(tc||L.cloth)}FPM.cl.needsUpdate=true;try{nsFp(FPM)}catch(e){}}return FPM}
+function fpMats(){if(!FPM){FPM={sk:new V.MeshStandardMaterial({color:'#b98a68',roughness:.55}),nail:new V.MeshStandardMaterial({color:'#e8c4b8',roughness:.3}),cl:new V.MeshStandardMaterial({color:'#59603f',roughness:.85}),cuff:new V.MeshStandardMaterial({color:'#2a2d24',roughness:.9}),k:''};FPM.skR=FPM.sk.clone();FPM.nailR=FPM.nail.clone()}
+ let L={};try{L=C.look||{}}catch(e){}const tc=typeof rgTop==='function'?rgTop():'',ar=(()=>{try{return!!(C.wear&&C.wear[0]==='army')}catch(e){return false}})(),k=(L.skin||'')+(L.cloth||'')+tc+ar+(typeof NS!=='undefined'&&NS.on?'ns':'')+(L.gt?'gt':'');if(k!==FPM.k){FPM.k=k;if(L.skin)FPM.sk.color.set(L.skin);if(ar){FPM.cl.map=milCamoT('wood');FPM.cl.color.set('#ffffff')}if(milParts()===7)FPM.sk.color.set('#2b2b27');else{FPM.cl.map=null;if(tc||L.cloth)FPM.cl.color.set(tc||L.cloth)}FPM.cl.needsUpdate=true;try{nsFp(FPM)}catch(e){}try{gtFp(FPM)}catch(e){console.error(e)}}return FPM}
 function fpArm(curl,tc,left){const F=fpMats(),o=new V.Group(),inner=new V.Group();o.add(inner);if(left)inner.scale.x=-1;
- const h=handParts(curl,tc,F.sk,F.nail);inner.add(h);o.hand=h;
- const fa=add(inner,cyl(1.05,.88,3.4,14),F.sk,0,-.05,2.6);fa.rotation.x=Math.PI/2;
+ const h=handParts(curl,tc,left?F.skR:F.sk,left?F.nailR:F.nail);inner.add(h);o.hand=h;if(left)gtArm(inner);
+ const fa=add(inner,cyl(1.05,.88,3.4,14),left?F.skR:F.sk,0,-.05,2.6);fa.rotation.x=Math.PI/2;
  const sl=add(inner,cyl(1.55,1.35,11,16),F.cl,0,-.1,9.4);sl.rotation.x=Math.PI/2;
  const cu=add(inner,cyl(1.42,1.42,1.1,16),F.cuff,0,-.1,4.1);cu.rotation.x=Math.PI/2;
  o.traverse(m=>{m.castShadow=false;m.__nm=true});return o}
@@ -3985,8 +4010,9 @@ const RGI={pot:['🧪','방염 물약 (5분)',500,'화산 지대의 뜨거운 �
  kimbap:['🍙','삼각김밥',1200,'체력 +60',()=>rgHeal(60)],drink:['🥤','이온 음료',1500,'체력 +80',()=>rgHeal(80)],ramen:['🍜','컵라면',1800,'체력 +120',()=>rgHeal(120)],
  water:['🧊','얼음물',800,'체력 +40 · 열을 1분 더 막아 줘요',()=>{rgHeal(40);rgFire(60)}],meat:['🥩','스테이크 고기',2500,'가방에 스테이크 +1',()=>{me.steak=(me.steak||0)+1}],
  fruit:['🍉','과일 바구니',4000,'체력이 가득 차요',()=>rgHeal(500)],toy:['🧸','곰 인형',3000,'포근한 곰 인형 (기분이 좋아져요)',()=>{}],bread:['🥐','갓 구운 빵',900,'체력 +45',()=>rgHeal(45)],
- nsuit:['🔌','와이어맨 슈트',30000,'빨간 갑옷에 금색 철사를 감은 슈트예요 · 🚀 하늘 비행 · 🔥 불꽃탄 · 🌋 불꽃 숨결 · 🗡 와이어 칼날 · ☄ 불꽃 구슬 · 🛡 불꽃 방패 · 💚 회복의 기운 · 방어력 70% (한 번 사면 계속 써요)',()=>nsBuy()]};
-const RGMENU={cvs:['pot','kimbap','drink','ramen','water','bread','nsuit'],mart:['pot','pot3','kimbap','drink','ramen','water','bread','meat','fruit','toy','nsuit'],pot:['pot','pot3','water']};
+ nsuit:['🔌','와이어맨 슈트',30000,'빨간 갑옷에 금색 철사를 감은 슈트예요 · 🚀 하늘 비행 · 🔥 불꽃탄 · 🌋 불꽃 숨결 · 🗡 와이어 칼날 · ☄ 불꽃 구슬 · 🛡 불꽃 방패 · 💚 회복의 기운 · 방어력 70% (한 번 사면 계속 써요)',()=>nsBuy()],
+ gtl:['🥇','레전더리 건틀릿',50000,'끼면 왼손이 번쩍이는 황금이 돼요 · 🥇 돌진(Shift)을 무한으로 써요 · 친구들 눈에도 보여요 · 캐릭터 꾸미기에서 끼고 뺄 수 있어요 (한 번 사면 계속 써요)',()=>gtBuy()]};
+const RGMENU={cvs:['pot','kimbap','drink','ramen','water','bread','nsuit','gtl'],mart:['pot','pot3','kimbap','drink','ramen','water','bread','meat','fruit','toy','nsuit','gtl'],pot:['pot','pot3','water']};
 // 옷: 모든 옷은 3파츠 (상의·하의·신발)
 const RGW={fire:['🔥','방염복',['#ff6a00','#e8590c','#3a3a3a'],[2500,2500,2500],'3파츠를 모두 입으면 화산의 열을 막아 줘요'],casual:['👕','캐주얼',['#3a7bd5','#2b3a55','#f4f4f4'],[3000,2500,2000],'편한 일상복'],
  sport:['🏃','운동복',['#e53935','#212121','#ffffff'],[3000,3000,4000],'가볍고 시원한 운동복'],suit:['🤵','정장',['#1f2430','#1f2430','#111111'],[6000,4000,3500],'멋진 정장'],pad:['🧥','겨울 패딩',['#f5c518','#37474f','#5d4037'],[7000,3000,3000],'아주 따뜻한 겨울옷'],sgi:['💎','사기적 옷',['#ffd700','#7b1fa2','#fff8e1'],[4000,4000,4000],'1파츠 입으면 버는 돈 2배 · 2파츠 3배 · 3파츠 모두 입으면 5배! · 사기적 마을에서만 팔아요'],army:['🪖','군대 세트',['#5b6b3a','#4a5a32','#2a2418'],[4000,3500,3000],'국군 디지털 위장 전투복(+방탄조끼) · 위장 전투 바지 · 전투화 · 입으면 내 캐릭터가 진짜 군복으로 바뀌어요 · 3파츠를 모두 입으면 🪖 똑배기(방탄 헬멧) · 장갑 · 무릎 보호대 · 무전기 · 배낭까지 갖춘 진짜 군인 스킨 · 파츠당 방어력 10 · 3파츠 모두 입으면 방어력 30 + 🎖 K2 탄창 1개 선물'],ghost:['👻','이차원 악령 슈트',['#3b1466','#24103f','#0d0b1a'],[5000,5000,5000],'파츠당 방어력 30 · 3파츠 모두 입으면 방어력 90 (받는 피해 90% 줄어요) + 👻 투명: 나는 상대가 보이고 상대는 내가 안 보여요 · 도깨비 마을에서만 팔아요']};
@@ -6451,7 +6477,7 @@ function mxcAttach(u){if(!u.__sold||u.__civ||u.__noMx)return false;/* 시민은 
  if(C2.death){A.death=mixer.clipAction(C2.death);A.death.setLoop(V.LoopOnce,1);A.death.clampWhenFinished=true}
  const rh=model.getObjectByName('mixamorigRightHand'),lh=model.getObjectByName('mixamorigLeftHand');let holder=null;
  if(u.rifle&&rh&&lh){holder=new V.Group();u.add(holder);for(const c of[...u.rifle.children]){holder.add(c);c.position.set(MXC.GRIP.x,MXC.GRIP.y,MXC.GRIP.z)}}
- u.__gl={model,mixer,A,hidden,rh,lh,holder,t:performance.now(),sp:0,dead:false,n:0};MXC.active.add(u);return true}
+ u.__gl={model,mixer,A,hidden,rh,lh,holder,t:performance.now(),sp:0,dead:false,n:0};MXC.active.add(u);try{gtSkin(u)}catch(e){console.error(e)}return true}
 function mxcDetach(u){const g=u.__gl;if(!g)return;u.remove(g.model);for(const o of g.hidden)o.visible=true;
  if(g.holder&&u.rifle){for(const c of[...g.holder.children])u.rifle.add(c);u.remove(g.holder)}g.mixer.stopAllAction();u.__gl=null;MXC.active.delete(u)}
 function mxcDt(g){const n=performance.now(),dt=Math.min(.25,(n-g.t)/1000);g.t=n;return dt}
@@ -6646,6 +6672,17 @@ const SIMU={
  bmix:{n:'👿 크로노스 에테르',mk:t=>simBossU(t,'krl','크로노스 에테르',3)},
  ...Object.fromEntries(Object.keys(SIMM).filter(k=>!SIMM[k].hide).map(k=>[k,{n:SIMM[k].n,mk:t=>simMonU(k,t)}]))};
 const SIMMAX=120;
+// ---------- 🥇 황금 돌진: 건틀릿을 끼면 기다림 없이 계속 쓸 수 있어요 (Shift 또는 돌진 버튼) ----------
+var GDS={t:0,a:0,hit:null,pw:0,vis:null};const GDL=.26,GDV=980;
+function gdOk(){return!!(mode&&mode!=='wait'&&mode!=='cywait'&&me&&me.hp>0&&gtOn()&&!me.veh&&!me.ride&&!me.trap&&!me.downT&&!me.kx&&!(me.bubT>T)&&!HRON&&!(SIM.on&&!SIM.join)&&!cyPickOpen()&&$('menu').hidden&&$('phone').hidden)}
+function gdGo(){if(!gdOk())return;let x=(keys.d?1:0)-(keys.a?1:0),y=(keys.s?1:0)-(keys.w?1:0);if(move){x=(move.x-move.ox)/40;y=(move.y-move.oy)/40}GDS.a=me.a+(Math.hypot(x,y)>.2?Math.atan2(x,-y):0);GDS.t=GDL;GDS.hit=new Set();
+ try{nz(.32,.28,'bandpass',900,.8);osc(180,620,.22,.22,'sawtooth');tone(1250,.06,.12);heroRing(me.x,me.y,46,'#ffd23a');camShake(.25)}catch(e){}}
+function gdStep(dt){const b=GDS.b;if(GDS.me!==me){GDS.me=me;GDS.t=0}if(GDS.t<=0)return;if(!gdOk()){GDS.t=0;return}const k=Math.min(dt,GDS.t);GDS.t-=k;const ca=Math.cos(GDS.a),sa=Math.sin(GDS.a),n=Math.max(1,Math.ceil(GDV*k/6)),s=GDV*k/n;let L=[];try{L=sbTg()}catch(e){}
+ for(let i=0;i<n;i++){me.x+=ca*s;me.y+=sa*s;solid(me);if(i%2&&i<n-1)continue;for(const t of L){if(GDS.hit.has(t.o))continue;let p;try{if(!t.ok())continue;p=t.p()}catch(e){continue}if(Math.hypot(p.x-me.x,p.y-me.y)<46&&Math.abs((p.z||0)-(me.z||0))<70){GDS.hit.add(t.o);atHit(t,p,mode==='pvp'?20:200);try{heroSpark(p.x,p.y,(p.z||0)+24,'#ffd23a',12,90);osc(110,45,.4,.16,'sine');nz(.3,.1,'lowpass',800,1);camShake(.4)}catch(e){}}}}
+ try{const z=me.z||0;heroSpark(me.x-ca*14,me.y-sa*14,z+18,'#ffd23a',3,30);const m=new V.Mesh(new V.CylinderGeometry(.5,3,46,8,1,true),new V.MeshBasicMaterial({color:'#ffd23a',side:V.DoubleSide}));m.rotation.set(0,-GDS.a,-Math.PI/2,'YXZ');m.position.set(me.x-ca*34,z+20,me.y-sa*34);heroAdd(m,.28,(m,k)=>{m.material.opacity=(1-k)*.45;m.scale.set(1-k*.6,1,1-k*.6)})}catch(e){}}
+function gdUi(){let b=GDS.b;if(!b){b=GDS.b=document.createElement('button');b.id='gdB';b.textContent='🥇 돌진';b.style.cssText='position:fixed;right:104px;bottom:176px;width:76px;height:62px;margin:0;padding:0;border-radius:18px;background:linear-gradient(135deg,#ffe07a,#d99a12);border:2px solid #fff3b0;color:#4a2c00;font:900 14px system-ui;z-index:3;display:none;touch-action:none';document.body.append(b);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();gdGo()})}const on=gdOk();if(on!==GDS.vis){GDS.vis=on;b.style.display=on?'block':'none'}}
+setInterval(()=>{try{gdUi()}catch(e){}},200);
+addEventListener('keydown',e=>{if((e.code!=='ShiftLeft'&&e.code!=='ShiftRight')||e.repeat||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;gdGo()});
 // ===== 🦁 애니멀 트랜스포메이션: 별빛 공격창에서 골라서 원하는 적이나 동물로 변해요 (발사 = 물기·할퀴기·불 뿜기) =====
 // sp 빠르기 · d 피해 · r 닿는 거리 · t 공격 방법(bite 물기, pound 땅 치기, shoot 쏘기, fire 입김) · df 방어 · cam 카메라 거리
 var AT={k:'',f:null,o:null,mdl:{},ot:{},fr:0,at:0,lg:0,cdT:0,pick:0,me:null};
@@ -7531,7 +7568,7 @@ function nsStep2(dt){if(!NS.c)NS.c={};if(!NS.ms)NS.ms=[];nsMisStep(dt);
 // ---------- 🔌 슈트를 입으면 내 생김새가 바뀌어요: 빨강·금색 와이어맨 슈트 ----------
 var NSM=null;function nsMats(){if(!NSM){const t=new V.CanvasTexture(gskCanvas(256,256,(x,w,h)=>{x.fillStyle='#b3161a';x.fillRect(0,0,w,h);x.fillStyle='#e8b03a';for(let j=0;j<8;j++)for(const s of[0,1]){const y=j*32+s*16,x0=s*w,d=s?-1:1;x.beginPath();x.moveTo(x0,y);x.quadraticCurveTo(x0+d*70,y+14,x0+d*(110+(j*37)%50),y+6);x.quadraticCurveTo(x0+d*60,y+22,x0,y+11);x.fill()}}));t.encoding=V.sRGBEncoding;t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.set(3,3);NSM={t,red:new V.MeshStandardMaterial({color:'#ffffff',map:t,metalness:.3,roughness:.45}),red2:new V.MeshStandardMaterial({color:'#b02a1c',metalness:.1,roughness:.5}),dk:new V.MeshStandardMaterial({color:'#241014',metalness:.3,roughness:.6}),iv:new V.MeshStandardMaterial({color:'#e8b03a',metalness:.4,roughness:.35}),gl:new V.MeshBasicMaterial({color:'#5dff9a',toneMapped:false})}}return NSM}
 // 3인칭 몸: 모든 부분을 빨간 금속으로 바꾸고, 헬멧 눈·가슴·손발에 빛을 달아요
-function nsSkin(u){const N=nsMats(),keep=o=>{for(let p=o;p&&p!==u;p=p.parent)if(p===u.head||p===u.face||p===u.rifle)return true;return false};u.traverse(o=>{if(!o.isMesh||o.__nsg||o.__nsd)return;o.__nsd=1;if(o.isSkinnedMesh){const m=new V.MeshStandardMaterial({color:'#ffffff',map:N.t,metalness:.5,roughness:.3,skinning:true}),g=nsHeadGeo(o);if(g){o.geometry=g;o.material=[m,o.material]}else o.material=m;return}if(keep(o))return;const c=o.material&&o.material.color,lum=c?(c.r+c.g+c.b)/3:.5;o.material=lum<.08?N.dk:lum<.25?N.red2:N.red});return u}
+function nsSkin(u){const N=nsMats(),keep=o=>{for(let p=o;p&&p!==u;p=p.parent)if(p===u.head||p===u.face||p===u.rifle)return true;return false};u.traverse(o=>{if(!o.isMesh||o.__nsg||o.__nsd)return;if(o.material===GT.m)return;o.__nsd=1;if(o.isSkinnedMesh){gtUn(o);const m=new V.MeshStandardMaterial({color:'#ffffff',map:N.t,metalness:.5,roughness:.3,skinning:true}),g=nsHeadGeo(o);if(g){o.geometry=g;o.material=[m,o.material]}else o.material=m;return}if(keep(o))return;const c=o.material&&o.material.color,lum=c?(c.r+c.g+c.b)/3:.5;o.material=lum<.08?N.dk:lum<.25?N.red2:N.red});try{gtSkin(u)}catch(e){}return u}
 // 몸(갑옷)과 머리(군인 얼굴·헬멧 그대로)를 나눈 모양: 머리뼈를 따라 움직이는 부분을 찾아요 (원본 모양은 다른 군인도 함께 써서 건드리지 않아요)
 const NSHG=new WeakMap();
 function nsHeadGeo(o){const g=o.geometry;if(NSHG.has(g))return NSHG.get(g);const si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!g.index||!si||!sw||g.groups.length)return null;const hs=new Set();o.skeleton.bones.forEach((b,i)=>{for(let p=b;p;p=p.parent)if(/Head$/.test(p.name)){hs.add(i);break}});
@@ -7980,8 +8017,8 @@ function soldier(f){const L=f.look=fixLook(f.look||randomLook()),u=new V.Group()
  // 팔: 어깨-팔꿈치-손이 총을 잡고 있어요
  const A=new V.Group(),I=new V.Group();u.add(A,I);u.arm=A;u.idle=I;I.visible=false;
  for(const[sh,el,hd]of[[[.2,31,4.4],[1.4,25.6,4.6],[4,27.3,2.35]],[[.2,31,-4.4],[4,26.2,-3.9],[9.4,27.6,.55]]]){
-  add(A,ball(1.45,14),cloth,...sh);seg(A,sh,el,1.35,1.08,cloth);add(A,ball(1.08,12),cloth,...el);seg(A,el,hd,1.05,.78,cloth);add(A,handGeoG(hd[2]>2?1:-1),skinM,hd[0],hd[1],hd[2])}
- u.arms=[];for(const z of[4.4,-4.4]){const s=z>0?1:-1,S=new V.Group();S.position.set(.2,31,z);I.add(S);add(S,ball(1.28,14),cloth,0,0,0);seg(S,[0,0,0],[.2,-5.4,z*.12],1.2,1.0,cloth);const E=new V.Group();E.position.set(.2,-5.4,z*.12);S.add(E);add(E,ball(1.0,12),cloth,0,0,0);seg(E,[0,0,0],[.5,-4.6,-z*.016],.95,.74,cloth);add(E,handGeo(s,.35),skinM,.5,-4.3,-z*.016);u.arms.push({S,E,s})}
+  add(A,ball(1.45,14),cloth,...sh);seg(A,sh,el,1.35,1.08,cloth);add(A,ball(1.08,12),cloth,...el);seg(A,el,hd,1.05,.78,cloth);add(A,handGeoG(hd[2]>2?1:-1),L.gt&&hd[2]<2?gtMat():skinM,hd[0],hd[1],hd[2]);if(L.gt&&hd[2]<2)gtCuff(A,el,hd)}
+ u.arms=[];for(const z of[4.4,-4.4]){const s=z>0?1:-1,S=new V.Group();S.position.set(.2,31,z);I.add(S);add(S,ball(1.28,14),cloth,0,0,0);seg(S,[0,0,0],[.2,-5.4,z*.12],1.2,1.0,cloth);const E=new V.Group();E.position.set(.2,-5.4,z*.12);S.add(E);add(E,ball(1.0,12),cloth,0,0,0);seg(E,[0,0,0],[.5,-4.6,-z*.016],.95,.74,cloth);add(E,handGeo(s,.35),L.gt&&s<0?gtMat():skinM,.5,-4.3,-z*.016);if(L.gt&&s<0)gtCuff(E,[0,0,0],[.5,-4.6,-z*.016]);u.arms.push({S,E,s})}
  // 총: 몸통·총열·개머리판·탄창·손잡이·조준경
  const RG=new V.Group(),SG=new V.Group();A.add(RG,SG);u.rifle=RG;u.blade=SG;SG.visible=false;
  {const s1=M('#c9ccd1',{metalness:.9,roughness:.25});const bl=add(SG,box(17,1.3,.4),s1,14.5,30.5,1.5);bl.rotation.z=.35;const gd=add(SG,box(.7,.7,4),M('#c9a24a',{metalness:.8}),6.6,27.8,1.5);gd.rotation.z=.35;add(SG,box(3,1,1),M('#5a3a22'),4.8,27.2,1.5).rotation.z=.35}
@@ -9404,7 +9441,7 @@ const ringMat=new V.MeshBasicMaterial({color:'#5aa9ff',transparent:true,opacity:
 // 잠깐 나왔다 사라지는 물체는 버리지 않고 다시 써요 (메모리가 쌓여 화면이 멈추지 않게)
 function pool(makeFn,kf,idf){const m=new Map(),free=new Map(),vk=it=>kf?kf(it):makeFn.length===0?'':null;return(list,place)=>{const live=new Set();for(const it of list){const key=idf?idf(it):it.id??it;let o=m.get(key);if(!o){const v=vk(it),fl=v!=null&&free.get(v);o=fl&&fl.length?fl.pop():makeFn(it);o.userData.pv=v;sc.add(o);m.set(key,o)}live.add(key);place(o,it)}
  for(const[key,o]of m)if(!live.has(key)){sc.remove(o);m.delete(key);const v=o.userData.pv;if(v!=null){let fl=free.get(v);if(!fl)free.set(v,fl=[]);if(fl.length<300)fl.push(o)}else o.traverse(q=>q.geometry?.dispose())}}}
-const men=pool(f=>milMan(f),null,f=>f.id!=null?f.id+'|'+(+f.ar||0):f),
+const men=pool(f=>milMan(f),null,f=>f.id!=null?f.id+'|'+(+f.ar||0)+(f.look?.gt?'g':''):f),
 boxes=pool(()=>{const u=new V.Group();add(u,gBox(18,14,18),wood,0,7,0);add(u,gBox(19,3,19),steel,0,9,0);return u}),
 tracers=pool(()=>new V.Mesh(box(9,.5,.5),new V.MeshBasicMaterial({color:'#ffdf8a'}))),
 nades=pool(b=>{const u=new V.Group();add(u,ball(b.k==='nk'?9:4),b.k==='nk'?roof:steel,0,0,0);return u},b=>b.k==='nk'?1:0),
@@ -9426,7 +9463,7 @@ function loopBody(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
    u.position.set(3.6+bob*.35-rs*.8,-4.2+Math.abs(bob)*.3+Math.sin(t/600)*.08-(1-up)*5-rs*.6+(rp>.75&&rp<.85?.4:0),-9+kick*1.5);u.rotation.set(kick*.14-(1-up)*.9+rs*.35,-rs*.3,-rs*.9);gunSway(u);if(fpDown){u.position.y-=fpDown*8;u.rotation.x-=fpDown*.7}if(u.fpL){const L=u.fpL,p=L.userData.p0||(L.userData.p0=L.position.clone()),k=rp>0&&rp<.85?Math.sin(Math.min(1,rp/.85)*Math.PI):0;L.position.set(p.x+k*1.2,p.y-k*3.5,p.z+k*5.5)}if(GUNS[k]?.[9]){u.rotation.y+=kick*1.3;u.rotation.z+=kick*.8}
    if(u.visible){clip.visible=rp>0&&rp<.8&&!GUNS[k][8];const drop=rp<.4?rp/.4:Math.max(0,1-(rp-.4)/.4);clip.position.set(2.2,-4.6-drop*5,-10);clip.rotation.z=-.5-drop*.6}
    if(!me.out)clip.visible=false;u.scale.setScalar(.6);u.flash.visible=kick>.6}
-  cyVmGhost(dt,kick);
+  cyVmGhost(dt,kick);try{gtFist(bob)}catch(e){console.error(e)}
   todSunPos();mini(t);exploreDraw(dt);seasonDraw(dt);airDraw(t);houseLights(dt);arenaDraw(dt,t);cyDraw(dt,t);cyDraw3(t);realDraw(t);disStep(dt);disDraw(t);moonDraw(t);myvDraw(t,dt);for(const L of loot){L.o.visible=!L.taken&&dist(L,me)<900;if(L.o.visible){L.o.children[0].rotation.y=t/700;L.o.children[0].position.y=Math.sin(t/400+L.id)*1.2}}sun.target.position.set(me.x,0,me.y);
   men(war?[...foes,...allies]:explore?mates.filter(f=>!f.inv):cyber?mates:foes.filter(f=>!f.inv),(o,f)=>{if(SIM.flat&&!o.__l1)simL1(o);if(atOther(o,f,dt))return;if(o.__mon)return simMonDraw(o,f,dt);o.scale.setScalar(f.sc||(f.big?1.35:1));if(o.__aura){o.__aura.rotation.z=T*2;o.__aura.material.color.set(HERO.rage?'#ff3b30':HE().sky)}const d=o.userData,m=Math.hypot(f.x-o.position.x,f.y-o.position.z);d.ph=(d.ph||0)+Math.min(m,8)*.18;d.fall=f.dead?(d.fall||0)+dt:0;
    const ha=f.dead?humDeath(o,d.fall):humAnim(o,m/Math.max(.008,dt),{air:(f.z||0)>4&&(f.z||0)<120,hp:f.hp});o.userData.talk=!!(explore&&chatB[f.id]);
@@ -9721,7 +9758,7 @@ function upBuy1(k){if(UPH.n){UPH.n=0;return}buy(k)}
 function upHold(e,k){if(e.button)return;upStop();UPH.n=0;const go=()=>{UPH.t=0;if($('menu').hidden||!$('upM')||C.money<200*((C.up[k]||0)+1))return;UPH.n++;buy(k);UPH.t=setTimeout(go,Math.max(45,170-UPH.n*8))};UPH.t=setTimeout(go,400)}
 for(const n of['pointerup','pointercancel','blur'])addEventListener(n,upStop,true);
 const LOOK={face:['표정',{calm:'무표정',smile:'웃음',angry:'화남',wow:'놀람',wink:'윙크'}],hat:['모자',{helmet:'헬멧',cap:'야구모자',crown:'왕관',none:'없음'}],item:['악세사리',{none:'없음',glasses:'선글라스',mask:'마스크',bag:'배낭'}],skin:['피부색',{'#f0c8a0':'밝은색','#b98a68':'중간색','#7a5038':'어두운색'}],hair:['머리색',{'#2a1d15':'검은색','#5a3a22':'갈색','#a87a42':'밝은 갈색','#d8b878':'금발','#8a8a8a':'회색'}],eye:['눈색',{'#4a2e1c':'갈색','#1f1a16':'검정','#2f5f8a':'파랑','#3f6b3a':'초록'}],cloth:['옷 색',{'#59603f':'국방색','#33567a':'파랑','#8a3b3b':'빨강','#d9d4c5':'흰색','#2b2b2e':'검정','#c96f9a':'분홍'}]};
-const fixLook=l=>Object.fromEntries(Object.entries(LOOK).map(([k,[,o]])=>[k,o[l?.[k]]?l[k]:Object.keys(o)[0]]));
+const fixLook=l=>({...Object.fromEntries(Object.entries(LOOK).map(([k,[,o]])=>[k,o[l?.[k]]?l[k]:Object.keys(o)[0]])),...(l?.gt?{gt:1}:{})});
 const randomLook=()=>Object.fromEntries(Object.entries(LOOK).map(([k,[,o]])=>{const a=Object.keys(o);return[k,a[R()*a.length|0]]}));
 C.look=fixLook(C.look);
 // ===== 사실적인 얼굴 그리기 =====
@@ -9814,7 +9851,7 @@ function portrait(c,L,face){const key=Object.values(L)+face;if(c.dataset.k===key
  if(L.hat==='helmet'){g=x.createLinearGradient(0,10,0,50);g.addColorStop(0,'#4a5040');g.addColorStop(1,'#262a20');x.fillStyle=g;x.beginPath();x.ellipse(64,50,50,42,0,3.14,6.28);x.fill();x.fillStyle='#1d2018';x.fillRect(12,46,104,7)}
  if(L.hat==='cap'){x.fillStyle='#b5392e';x.beginPath();x.ellipse(64,46,44,34,0,3.14,6.28);x.fill();x.fillStyle='#8f2a22';x.beginPath();x.ellipse(64,47,48,9,0,0,7);x.fill()}
  if(L.hat==='crown'){g=x.createLinearGradient(0,0,0,40);g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#c88a10');x.fillStyle=g;x.beginPath();[[30,40],[30,6],[46,22],[64,2],[82,22],[98,6],[98,40]].forEach(p=>x.lineTo(...p));x.fill()}}
-function dress(){menu(`<h2>캐릭터 꾸미기</h2><canvas id="pre" width="128" height="160" style="width:120px"></canvas>`+Object.entries(LOOK).map(([k,[n,o]])=>`<label>${n} <select id="s_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${C.look[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')+'<button onclick="home()">저장하고 나가기</button>');
+function dress(){menu(`<h2>캐릭터 꾸미기</h2><canvas id="pre" width="128" height="160" style="width:120px"></canvas>`+Object.entries(LOOK).map(([k,[n,o]])=>`<label>${n} <select id="s_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${C.look[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')+(C.gt?`<button onclick="gtWear()">${C.look.gt?'🥇 황금 건틀릿 빼기':'🥇 황금 건틀릿 끼기'}</button>`:'')+'<button onclick="home()">저장하고 나가기</button>');
  const show=()=>portrait($('pre'),C.look,C.look.face);for(const k in LOOK)$("s_"+k).onchange=e=>{C.look[k]=e.target.value;save();show()};show()}
 $('jump').onpointerdown=()=>keys.j=1;$('base').onpointerdown=e=>{e.preventDefault();baseGo()};$('ride').onpointerdown=ride;{const i=$('chatIn');i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){chatSend(i.value);chatClose()}else if(e.key==='Escape')chatClose()};i.onkeyup=e=>e.stopPropagation();$('chatGo').onclick=()=>{chatSend(i.value);chatClose()};$('chatX').onclick=chatClose;$('chatQ').append(...QUICK.map(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>{chatSend(q);chatClose()};return b}))}$('act').onpointerdown=e=>{e.preventDefault();parkAct()};$('door').onpointerdown=e=>{e.preventDefault();useDoor()};$('up').onpointerdown=e=>{e.preventDefault();stairGo(1)};$('dn').onpointerdown=e=>{e.preventDefault();stairGo(-1)};
 // ===== 🌃 네온 시티 모드: 해가 뜨지 않는 사이버 도시 · 무한 플레이 대전 (1인용 / 4인용 같이 하기) =====
