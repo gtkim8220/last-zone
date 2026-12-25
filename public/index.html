@@ -7721,8 +7721,8 @@ function tkDraw(G){const cv=$('tkCv');if(!cv)return;const x=cv.getContext('2d'),
  addEventListener('keyup',e=>{const k=K[e.code];if(k)TKI[k]=0},true)}
 
 // 🎁 이름이 '999렙 시오' 또는 '귀여운수오'면 99999999999억 원 (계정마다 한 번)
-// 🪖 이름이 '군인'이나 'JPsio'(대소문자 상관없음)면 돈이 무한이고 1원도 안 깎여요 (원래 지갑은 따로 지켜 뒀다가 이름을 바꾸면 돌아와요)
-function djkOn(){return['군인','jpsio'].includes(String(C.name||'').replace(/\s+/g,'').toLowerCase())}
+// 🪖 이름이 '군인', 'JPsio'(대소문자 상관없음), '날먹의 힘'(띄어쓰기 상관없음)이면 돈이 무한이고 1원도 안 깎여요 (원래 지갑은 따로 지켜 뒀다가 이름을 바꾸면 돌아와요)
+function djkOn(){return['군인','jpsio','날먹의힘'].includes(String(C.name||'').replace(/\s+/g,'').toLowerCase())}
 function mnT(){return djkOn()?'∞':(C.money||0).toLocaleString()}
 // 🌌 두쫀쿠로 게임을 시작할 때마다 오로라 강철을 100만 개까지 채워요
 function djkOre(){if(String(C.name||'').replace(/\s+/g,'')!=='두쫀쿠')return;const I=gemD();if((I.aur||0)>=1e6)return;I.aur=1e6;save();setTimeout(()=>banner('🌌 오로라 강철 1,000,000개를 받았어요!','#a78bff'),3600)}
